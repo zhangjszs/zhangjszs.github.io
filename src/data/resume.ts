@@ -61,6 +61,7 @@ export const RESUME = {
 	],
 	projects: [
 		{
+			projectId: 'satellite-overpass',
 			title: { zh: '卫星过境预报与可见性计算工具', en: 'Satellite Pass Prediction & Visibility Analysis' },
 			org: { zh: '个人项目 · MIT 开源', en: 'Personal Project · MIT Open Source' },
 			period: { zh: '2026.02', en: '2026.02' },
@@ -76,12 +77,13 @@ export const RESUME = {
 			],
 		},
 		{
+			projectId: 'ros1-lts-final',
 			title: {
-				zh: '自动驾驶感知、规划、控制模块化框架',
-				en: 'Modular Autonomous Driving Framework (Perception / Planning / Control)',
+				zh: 'ROS 1 自动驾驶感知、规划、控制模块化框架',
+				en: 'ROS 1 Modular Autonomous Driving Framework (Perception / Planning / Control)',
 			},
 			org: { zh: 'FSAC 车队', en: 'FSAC Team' },
-			period: { zh: 'ROS 1 / ROS 2 工程实践', en: 'ROS 1 / ROS 2 Engineering' },
+			period: { zh: 'ROS 1 工程实践', en: 'ROS 1 Engineering' },
 			bullets: [
 				{
 					zh: '激光雷达点云地面分割与锥桶检测，使用 RANSAC 与区域建模方法',
@@ -90,6 +92,30 @@ export const RESUME = {
 				{
 					zh: '搭建感知到规控的端到端工程链路,rosbag 可复现实验',
 					en: 'Built end-to-end perception-to-planning pipeline with reproducible rosbag experiments',
+				},
+			],
+		},
+		{
+			projectId: 'ros2-lts-final',
+			title: { zh: 'ROS 2 无人车迁移与验证', en: 'ROS 2 Autonomous Driving Migration and Validation' },
+			org: { zh: '开源工程实践', en: 'Open-source Engineering' },
+			period: { zh: '持续维护', en: 'Ongoing' },
+			bullets: [
+				{
+					zh: '围绕 ROS 2 Jazzy 迁移、控制安全和离线回放建立可复核的测试证据；不将仿真等同于实车验收。',
+					en: 'Documented reproducible test evidence for ROS 2 Jazzy migration, control safety and offline replay without equating simulation with vehicle acceptance.',
+				},
+			],
+		},
+		{
+			projectId: 'physvis',
+			title: { zh: 'PhysVis 交互式物理仿真', en: 'PhysVis Interactive Physics Simulation' },
+			org: { zh: '个人开源项目', en: 'Personal Open-source Project' },
+			period: { zh: '持续开发', en: 'Ongoing' },
+			bullets: [
+				{
+					zh: '将物理模型计算与可视化交互结合，通过回归测试验证教学场景中的物理行为。',
+					en: 'Combines physics models with interactive visualizations and regression tests for educational scenarios.',
 				},
 			],
 		},
