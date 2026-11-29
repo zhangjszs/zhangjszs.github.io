@@ -2,6 +2,7 @@
 // 简历页：中英双版自包含切换 + 双语 PDF 下载。
 // PDF 存放约定：public/assets/resume/resume-zh.pdf、resume-en.pdf（用户提供）。
 import { existsSync } from 'node:fs';
+import { getCollection } from 'astro:content';
 import { resolve } from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Bi from '../components/Bilingual.astro';
@@ -10,6 +11,12 @@ import { RESUME } from '../data/resume';
 import { withBase } from '../utils/paths';
 
 const r = RESUME;
+const projectIds = new Set((await getCollection('projects')).map((project) => project.id));
+for (const project of r.projects) {
+	if (!projectIds.has(project.projectId)) {
+		throw new Error(`Resume project not found: ${project.projectId}`);
+	}
+}
 
 // 构建期检查 PDF 是否已提供：Astro frontmatter 在构建/SSR 时执行，
 // dev 与 build 均以项目根为工作目录，故从 process.cwd() 解析 public/ 路径。
@@ -141,6 +148,29 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 								</li>
 							))}
 						</ul>
+					</div>
+				))
+			}
+		</section>
+
+		<section class="resume-section" data-reveal>
+			<h2 class="section-head"><span class="t-zh">项目经历</span><span class="t-en">Projects</span></h2>
+			{
+				r.projects.map((e) => (
+					<div class="entry">
+						<div class="entry-line">
+							<strong class="entry-title"><Bi t={e.title} /></strong>
+							<span class="entry-period"><Bi t={e.period} /></span>
+						</div>
+						<div class="entry-org"><Bi t={e.org} /></div>
+						<ul>
+							{e.bullets.map((b) => (
+								<li><Bi t={b} /></li>
+							))}
+						</ul>
+						<a class="project-evidence" href={withBase(`/projects/${e.projectId}/`)}>
+							<span class="t-zh">项目详情与证据</span><span class="t-en">Project details and evidence</span>
+						</a>
 					</div>
 				))
 			}
@@ -367,6 +397,18 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 
 		.entry li::marker {
 			color: var(--accent);
+		}
+
+		.project-evidence {
+			align-self: flex-start;
+			color: var(--accent);
+			font-size: var(--text-sm);
+			text-decoration: underline;
+		}
+
+		.project-evidence:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 4px;
 		}
 
 		.skill-row {
