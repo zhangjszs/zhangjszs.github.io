@@ -58,6 +58,14 @@ Astro 6 static personal showcase (`personal-showcase`)，Node ≥ 22.12.0，中�
 
 改完代码至少跑：`npm run format:check && npm run check && npm run build`（即 `npm run ci`）。若只改内容可省 `check`，但 commit 前 `npm run format:write` 一遍避免 CI 自动改写。
 
+## 提交与协作降噪
+
+- 每个 Commit 对应独立、完整、可审查的逻辑变更，原则上包含对应测试；不按行数或文件数机械拆分，不混入无关任务。
+- 保留项目现有构建、测试、格式检查和自审要求；完成一轮验证后集中 Push。确需远端验证、解除阻塞或交接时可提前 Push，记录原因，不得跳过门禁。
+- 原则上一 Issue 对应一独立 PR；同一轮 Review 的相关修复集中提交，更新原 PR。
+- 评论仅记录认领、关键决策、阻塞、交付证据（SHA、PR、测试及剩余风险）和集中验收结论；保留必要的交接、审计与验证记录，避免重复播报。
+- 按既有项目策略和授权优先 Squash Merge，保留独立审计、回滚或发布所需历史。未经授权不合并、关单或改写共享分支；正确性与测试完整性优先。
+
 ## Don'ts
 
 - 不要新增 `base` 到 `astro.config.mjs` 后忘记把现有站内路径过一遍——`withBase()` 已处理，但任何直接 `<a href="/...">` 或硬编码字符串会断。
