@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 显式 install + build：避免 withastro/action 内部重复 upload artifact 触发 409
       - name: Setup Node.js
