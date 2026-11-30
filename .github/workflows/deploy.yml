@@ -24,7 +24,7 @@ jobs:
 
       # 显式 install + build：避免 withastro/action 内部重复 upload artifact 触发 409
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # 项目要求 Node ≥ 22.12.0（见 package.json engines）
           node-version: '22'
