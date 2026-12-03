@@ -38,7 +38,8 @@
    - Category: `General`
    - Category ID: `DIC_kwDOUHOyDM4DEmPH`
 4. 点击 **"Enable giscus"** 或 **"Install"** 完成授权。
-5. 验证：打开任意文章页，滚动到页面底部，评论区应显示 **"Sign in with GitHub to comment"** 按钮。点击后用 GitHub 登录即可发表评论。
+5. 安装并启用 Discussions 后，确认配置对应本仓库，再将 `src/data/site.ts` 的 `GISCUS_ENABLED` 从 `false` 改为 `true`，经正常构建发布。默认停用时，项目和文章页不渲染评论区，也不连接 Giscus；无需等待第三方返回错误。
+6. 验证：打开已发布的项目详情页，滚动到页面底部，评论区应显示登录提示。实际安装和发表评论由站主决定；仅合入前端降级不代表已经启用评论。
 
 ### 如果验证失败
 
