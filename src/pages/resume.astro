@@ -159,17 +159,30 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 				r.projects.map((e) => (
 					<div class="entry">
 						<div class="entry-line">
-							<strong class="entry-title"><Bi t={e.title} /></strong>
-							<span class="entry-period"><Bi t={e.period} /></span>
+							<strong class="entry-title">
+								<Bi t={e.title} />
+							</strong>
+							<span class="entry-period">
+								<Bi t={e.period} />
+							</span>
 						</div>
-						<div class="entry-org"><Bi t={e.org} /></div>
+						<div class="entry-org">
+							<Bi t={e.org} />
+						</div>
 						<ul>
 							{e.bullets.map((b) => (
-								<li><Bi t={b} /></li>
+								<li>
+									<Bi t={b} />
+								</li>
 							))}
 						</ul>
 						<a class="project-evidence" href={withBase(`/projects/${e.projectId}/`)}>
-							<span class="t-zh">项目详情与证据</span><span class="t-en">Project details and evidence</span>
+							<span class="t-zh">
+								项目详情与证据<span class="sr-only">：{e.title.zh}</span>
+							</span>
+							<span class="t-en">
+								Project details and evidence<span class="sr-only">: {e.title.en}</span>
+							</span>
 						</a>
 					</div>
 				))
