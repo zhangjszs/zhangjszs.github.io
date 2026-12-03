@@ -7,6 +7,9 @@ export const SITE_DESCRIPTION =
 export const SITE_AUTHOR = 'Kerwin Zhang';
 export const SITE_LOCALE = 'zh_CN';
 
+// 仅在站主安装 Giscus App、开启 Discussions 并验证配置后改为 true（Issue #11）。
+export const GISCUS_ENABLED = false;
+
 /**
  * 联系方式单一事实源（Nav / Footer / 首页 / 关于页都从这里取）。
  * href 缺省即代表「用户尚未提供」——页面会渲染为「待补充」而不是编造内容。

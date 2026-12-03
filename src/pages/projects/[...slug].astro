@@ -9,7 +9,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import ViewCount from '../../components/ViewCount.astro';
 import { withBase } from '../../utils/paths';
-import { SITE_NAME } from '../../data/site';
+import { GISCUS_ENABLED, SITE_NAME } from '../../data/site';
 
 export async function getStaticPaths() {
 	const projects = await getCollection('projects');
@@ -206,7 +206,7 @@ const STATUS_LABEL: Record<string, string> = {
 		}
 
 		<div class="wrapper">
-			<Giscus />
+			{GISCUS_ENABLED && <Giscus />}
 		</div>
 
 		<nav class="detail-nav">
