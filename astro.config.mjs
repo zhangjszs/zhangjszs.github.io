@@ -25,8 +25,8 @@ export default defineConfig({
 	},
 	integrations: [mdx(), sitemap()],
 	markdown: {
-		// 维持既有 Markdown/MDX 标点与表格渲染，避免更换解析器时改写已有作品。
-		processor: unified({ gfm: false, smartypants: true }),
+		// 保留既有 Markdown/MDX 标点，同时明确启用 GFM 表格。
+		processor: unified({ gfm: true, smartypants: true }),
 		shikiConfig: {
 			theme: 'github-light',
 		},

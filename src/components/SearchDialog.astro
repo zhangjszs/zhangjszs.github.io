@@ -176,7 +176,7 @@
 <script>
 	// Pagefind 运行时类型（仅用到的字段）
 	interface PagefindResult {
-		data(): Promise<{ title: string; url: string; excerpt: string }>;
+		data(): Promise<{ title?: string; meta?: { title?: string }; url: string; excerpt: string }>;
 	}
 	interface PagefindModule {
 		search(query: string): Promise<{ results: PagefindResult[] }>;
@@ -188,11 +188,22 @@
 	const resultsEl = document.getElementById('search-results')!;
 	const BASE = import.meta.env.BASE_URL;
 
-	let pagefind: PagefindModule | null = null;
-	let loading = false;
+	let pagefindPromise: Promise<PagefindModule | null> | undefined;
+	let searchSeq = 0;
+	let searchTimer: number | undefined;
 	let activeIdx = -1;
 	// 记录打开搜索的触发元素，关闭时把焦点还回去（屏幕阅读器/键盘用户体验）
 	let lastTrigger: HTMLElement | null = null;
+
+	const resetSearch = () => {
+		window.clearTimeout(searchTimer);
+		searchTimer = undefined;
+		searchSeq++;
+		activeIdx = -1;
+		resultsEl.replaceChildren();
+		statusEl.textContent = '';
+		return searchSeq;
+	};
 
 	const open = (e?: Event) => {
 		if (e && e.currentTarget instanceof HTMLElement) {
@@ -203,8 +214,7 @@
 		}
 		overlay.hidden = false;
 		input.value = '';
-		resultsEl.innerHTML = '';
-		statusEl.textContent = '';
+		resetSearch();
 		document.body.style.overflow = 'hidden';
 		input.focus();
 	};
@@ -212,7 +222,7 @@
 	const close = () => {
 		overlay.hidden = true;
 		document.body.style.overflow = '';
-		activeIdx = -1;
+		resetSearch();
 		// 焦点归还触发按钮（仅当它仍在文档中时）
 		if (lastTrigger && document.body.contains(lastTrigger)) {
 			lastTrigger.focus();
@@ -220,42 +230,71 @@
 		lastTrigger = null;
 	};
 
-	async function ensurePagefind(): Promise<boolean> {
-		if (pagefind) return true;
-		if (loading) return false;
-		loading = true;
-		try {
-			pagefind = (await import(`${BASE}pagefind/pagefind.js`)) as unknown as PagefindModule;
-			return true;
-		} catch {
-			statusEl.textContent = '搜索索引不可用（仅在构建产物中生效）';
-			loading = false;
-			return false;
+	function ensurePagefind(): Promise<PagefindModule | null> {
+		pagefindPromise ??= import(`${BASE}pagefind/pagefind.js`).catch(() => {
+			pagefindPromise = undefined;
+			return null;
+		});
+		return pagefindPromise;
+	}
+
+	// Pagefind 的摘录只允许无属性的 mark，其余内容（含实体）始终写入文本节点。
+	const excerptEntities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+	function appendExcerpt(target: HTMLElement, excerpt: string) {
+		let mark: HTMLElement | null = null;
+		for (const part of excerpt.split(/(<mark>|<\/mark>)/g)) {
+			if (part === '<mark>' && !mark) {
+				mark = document.createElement('mark');
+				target.append(mark);
+			} else if (part === '</mark>' && mark) {
+				mark = null;
+			} else {
+				const text = part.replace(/&(#(?:x[\da-f]+|\d+)|amp|lt|gt|quot|apos|nbsp);/gi, (entity, key: string) => {
+					key = key.toLowerCase();
+					if (!key.startsWith('#')) return excerptEntities[key] ?? entity;
+					const code = key.startsWith('#x') ? Number.parseInt(key.slice(2), 16) : Number(key.slice(1));
+					return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+				});
+				(mark ?? target).append(document.createTextNode(text));
+			}
 		}
 	}
 
-	async function runSearch(query: string) {
-		resultsEl.innerHTML = '';
-		activeIdx = -1;
-		const q = query.trim();
-		if (!q) {
-			statusEl.textContent = '';
-			return;
-		}
-		if (!(await ensurePagefind())) return;
-		const { results } = await pagefind!.search(q);
-		statusEl.textContent = results.length ? `共 ${results.length} 条结果` : '没有相关结果';
-		const top = results.slice(0, 8);
-		for (const r of top) {
-			const data = await r.data();
-			const li = document.createElement('li');
-			const a = document.createElement('a');
-			const url = data.url.startsWith('/') ? data.url : BASE + data.url;
-			a.href = url;
-			const title = data.title && data.title !== 'undefined' ? data.title : url;
-			a.innerHTML = `<span class="result-title">${title}</span><span class="result-excerpt">${data.excerpt}</span>`;
-			li.appendChild(a);
-			resultsEl.appendChild(li);
+	async function runSearch(q: string, seq: number) {
+		try {
+			const pagefind = await ensurePagefind();
+			if (seq !== searchSeq) return;
+			if (!pagefind) {
+				statusEl.textContent = '搜索索引不可用（仅在构建产物中生效）';
+				return;
+			}
+			const { results } = await pagefind.search(q);
+			if (seq !== searchSeq) return;
+			const items = document.createDocumentFragment();
+			for (const r of results.slice(0, 8)) {
+				const data = await r.data();
+				if (seq !== searchSeq) return;
+
+				const url = new URL(data.url, new URL(BASE, window.location.origin));
+				if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol)) continue;
+				const li = document.createElement('li');
+				const link = document.createElement('a');
+				link.href = url.href;
+				const title = document.createElement('span');
+				title.className = 'result-title';
+				const resultTitle = data.meta?.title ?? data.title;
+				title.textContent = resultTitle && resultTitle !== 'undefined' ? resultTitle : url.pathname;
+				const excerpt = document.createElement('span');
+				excerpt.className = 'result-excerpt';
+				appendExcerpt(excerpt, data.excerpt);
+				link.append(title, excerpt);
+				li.append(link);
+				items.append(li);
+			}
+			statusEl.textContent = items.childElementCount ? `共 ${results.length} 条结果` : '没有相关结果';
+			resultsEl.replaceChildren(items);
+		} catch {
+			if (seq === searchSeq) statusEl.textContent = '搜索暂时不可用，请重试';
 		}
 	}
 
@@ -265,7 +304,15 @@
 		links[activeIdx]?.scrollIntoView({ block: 'nearest' });
 	};
 
-	input.addEventListener('input', () => void runSearch(input.value));
+	input.addEventListener('input', () => {
+		const seq = resetSearch();
+		const query = input.value.trim();
+		if (!query || overlay.hidden) return;
+		searchTimer = window.setTimeout(() => {
+			searchTimer = undefined;
+			void runSearch(query, seq);
+		}, 120);
+	});
 	input.addEventListener('keydown', (e) => {
 		const links = resultsEl.querySelectorAll('a');
 		if (e.key === 'ArrowDown') {

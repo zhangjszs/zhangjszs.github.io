@@ -9,7 +9,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import ViewCount from '../../components/ViewCount.astro';
 import { withBase } from '../../utils/paths';
-import { GISCUS_ENABLED, SITE_NAME } from '../../data/site';
+import { GISCUS_ENABLED, GOATCOUNTER_ENABLED, SITE_NAME } from '../../data/site';
 
 export async function getStaticPaths() {
 	const projects = await getCollection('projects');
@@ -84,7 +84,7 @@ const STATUS_LABEL: Record<string, string> = {
 							</span>
 						)
 					}
-					<ViewCount />
+					{GOATCOUNTER_ENABLED && <ViewCount />}
 				</div>
 				<div class="hero-tech">
 					{techStack.map((tech) => <span class="tech-badge">{tech}</span>)}

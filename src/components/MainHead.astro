@@ -11,7 +11,7 @@ import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-n
 import jetbrainsMonoLatinWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import sourceSerifLatinWoff2 from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import { withBase } from '../utils/paths';
-import { SITE_NAME, SITE_DESCRIPTION, SITE_AUTHOR, SITE_LOCALE } from '../data/site';
+import { GOATCOUNTER_ENABLED, SITE_NAME, SITE_DESCRIPTION, SITE_AUTHOR, SITE_LOCALE } from '../data/site';
 
 // ============================================================
 // 站点级元数据：站名 / 描述。改 src/data/site.ts 即同步全站。
@@ -88,7 +88,7 @@ const finalOgDescription = ogDescription ?? description;
 <link rel="sitemap" type="application/xml" href={withBase('/sitemap-index.xml')} />
 <link rel="canonical" href={Astro.url} />
 {
-	import.meta.env.PROD && (
+	import.meta.env.PROD && GOATCOUNTER_ENABLED && (
 		<script is:inline data-goatcounter="https://zhangjszs.goatcounter.com/count" async src="//gc.zgo.at/count.js" />
 	)
 }

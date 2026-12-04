@@ -20,17 +20,25 @@ const path = Astro.url.pathname;
 		font-size: var(--text-xs);
 		color: var(--muted-foreground);
 	}
+
+	.view-count[hidden] {
+		display: none;
+	}
 </style>
 
 <script>
-	document.querySelectorAll<HTMLElement>('[data-vc-path]').forEach(async (el) => {
+	import { GOATCOUNTER_ENABLED } from '../data/site';
+
+	(GOATCOUNTER_ENABLED ? document.querySelectorAll<HTMLElement>('[data-vc-path]') : []).forEach(async (el) => {
 		const path = el.getAttribute('data-vc-path') ?? '';
 		try {
 			const res = await fetch(`https://zhangjszs.goatcounter.com/counter/${encodeURIComponent(path)}.json`);
 			if (!res.ok) return;
-			const json = (await res.json()) as { count?: number };
-			if (typeof json.count === 'number' && json.count > 0) {
-				el.querySelector('.vc-num')!.textContent = `${json.count} 次阅读`;
+			const { count } = (await res.json()) as { count?: unknown };
+			const display = typeof count === 'number' || typeof count === 'string' ? String(count).trim() : '';
+			const numeric = typeof count === 'number' ? count : Number(display.replace(/[,.\s]/g, ''));
+			if (/^\d+(?:[,.\s]\d{3})*$/.test(display) && Number.isSafeInteger(numeric) && numeric > 0) {
+				el.querySelector('.vc-num')!.textContent = `${display} 次阅读`;
 				el.hidden = false;
 			}
 		} catch {

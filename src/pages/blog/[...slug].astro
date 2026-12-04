@@ -9,7 +9,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import ViewCount from '../../components/ViewCount.astro';
 import { withBase } from '../../utils/paths';
-import { GISCUS_ENABLED, SITE_NAME } from '../../data/site';
+import { GISCUS_ENABLED, GOATCOUNTER_ENABLED, SITE_NAME } from '../../data/site';
 
 export async function getStaticPaths() {
 	const articles = await getCollection('blog');
@@ -49,7 +49,7 @@ const publishedTime = date ? new Date(date).toISOString() : new Date().toISOStri
 						)
 					}
 					{tags.map((tag) => <span class="meta-tag">{tag}</span>)}
-					<ViewCount />
+					{GOATCOUNTER_ENABLED && <ViewCount />}
 				</div>
 			</div>
 		</header>
