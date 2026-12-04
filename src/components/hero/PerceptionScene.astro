@@ -62,7 +62,7 @@ const fallbackCar = project(fallbackCourse.samples[0]);
 	<div class="static-guide">
 		<div class="static-heading">
 			<h2>高速循迹赛道</h2>
-			<p>程序化场景俯视图，虚线表示参考路径。</p>
+			<p>静态赛道预览：程序化场景俯视图（非实测数据），虚线表示参考路径。</p>
 		</div>
 		<div class="static-footer">
 			<ul class="static-legend" aria-label="赛道图例">
@@ -298,6 +298,10 @@ const fallbackCar = project(fallbackCourse.samples[0]);
 		pointer-events: auto;
 		font-size: 0.875rem;
 		font-weight: 650;
+	}
+	.static-link:focus-visible {
+		outline: 2px solid #b8f36a;
+		outline-offset: 4px;
 	}
 	.static-link:hover {
 		background: #26361d;
