@@ -12,7 +12,7 @@ Kerwin Zhang 的个人展示站：**个人简介 / 作品 / 博客 / 联系方�
 
 ## 快速开始
 
-要求：**Node.js ≥ 22.12.0**（`package.json` 的 `engines` 已锁定）。
+要求：**Node.js ≥ 22.23.4**（`package.json` 的 `engines` 已锁定）。
 
 ```bash
 npm ci          # 安装依赖

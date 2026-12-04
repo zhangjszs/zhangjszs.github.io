@@ -1,6 +1,6 @@
 # AGENTS.md · huat-showcase
 
-Astro 6 static personal showcase (`personal-showcase`)，Node ≥ 22.12.0，中文为主 + 中英双语 + RSS/sitemap。中等体量但有几个非显而易见的陷阱，列在这里。
+Astro 7 static personal showcase (`personal-showcase`)，Node ≥ 22.23.4，中文为主 + 中英双语 + RSS/sitemap。中等体量但有几个非显而易见的陷阱，列在这里。
 
 ## Commands
 
@@ -48,7 +48,7 @@ Astro 6 static personal showcase (`personal-showcase`)，Node ≥ 22.12.0，中�
 - **站内链接全部走 `withBase('/...')`**，不要写裸 `/projects/`。
 - 中文站点 `<html lang="zh-CN">`。
 - `src/scripts/motion/` 是浏览器端脚本（Astro 自动打包），不是 Node 脚本。
-- `scripts/convert-pointcloud.mjs` 与 `scripts/seed-projects.mjs` 都注释了 `mise x --` 前缀——本机 Node 由 mise 管理，运行脚本时记得用 `mise x -- node scripts/...`（或在已激活 node 22.12+ 的 shell 直接 `node`）。
+- `scripts/convert-pointcloud.mjs` 与 `scripts/seed-projects.mjs` 都注释了 `mise x --` 前缀——本机 Node 由 mise 管理，运行脚本时记得用 `mise x -- node scripts/...`（或在已激活 node 22.23.4+ 的 shell 直接 `node`）。
 - `scripts/seed-projects.mjs` 起草 MDX 时若文件已存在则**跳过**，从不覆盖人工内容——可放心重复跑。
 - `scripts/convert-pointcloud.mjs` 输出的点云写到 `public/assets/pointcloud/{hero.bin,meta.json}`，尺寸≤25 万点，超过会自动体素抽稀。
 - GoatCounter 与 Giscus 的外部账号步骤在 `docs/SETUP-GOATCOUNTER-GISCUS.md`；仓库 ID `R_kgDOUHOyDA` / 分类 `DIC_kwDOUHOyDM4DEmPH` 已在 `Giscus.astro` 硬编码，不要改。
