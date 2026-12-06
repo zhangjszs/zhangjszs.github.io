@@ -9,6 +9,7 @@ import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import ViewCount from '../../components/ViewCount.astro';
 import { withBase } from '../../utils/paths';
+import { getCourseArchiveUrl, TEAM_SITE_URL } from '../../data/project-destinations';
 import { GISCUS_ENABLED, GOATCOUNTER_ENABLED, SITE_NAME } from '../../data/site';
 
 export async function getStaticPaths() {
@@ -42,10 +43,12 @@ const {
 // article 形式 OG：publishedTime 取 frontmatter 的 date；缺失时退到今天
 const publishedTime = date ? new Date(date).toISOString() : new Date().toISOString();
 
-// 源码链接：个人项目直接使用 repoUrl；课程实验回退到 HUAT-kerwin-labwork 仓库子目录
-// TODO: 如课程实验仓库地址有变，请修改下面的回退地址
+const courseArchiveUrl = getCourseArchiveUrl(project.id);
 const sourceUrl =
-	repoUrl ?? (repoPath ? `https://github.com/kerwin-lab/HUAT-kerwin-labwork/tree/main/${repoPath}` : undefined);
+	repoPath && project.data.category === 'labwork'
+		? `${repoUrl ?? 'https://github.com/zhangjszs/HUAT-kerwin-labwork'}/tree/main/${repoPath}`
+		: repoUrl;
+const teamSiteUrl = /^ros[12]-lts-final$/.test(project.id) ? TEAM_SITE_URL : undefined;
 
 const STATUS_LABEL: Record<string, string> = {
 	completed: '已完成',
@@ -88,32 +91,6 @@ const STATUS_LABEL: Record<string, string> = {
 				</div>
 				<div class="hero-tech">
 					{techStack.map((tech) => <span class="tech-badge">{tech}</span>)}
-				</div>
-				<div class="hero-actions">
-					{
-						sourceUrl && (
-							<a class="btn btn-primary" href={sourceUrl} target="_blank" rel="noopener noreferrer">
-								<Icon icon="github-logo" size="1.1em" />
-								查看源码
-							</a>
-						)
-					}
-					{
-						demoUrl && (
-							<a class="btn" href={demoUrl} target="_blank" rel="noopener noreferrer">
-								<Icon icon="rocket-launch" size="1.1em" />
-								在线演示
-							</a>
-						)
-					}
-					{
-						externalDeployUrl && (
-							<a class="btn" href={externalDeployUrl} target="_blank" rel="noopener noreferrer">
-								<Icon icon="globe" size="1.1em" />
-								部署地址
-							</a>
-						)
-					}
 				</div>
 			</div>
 		</header>
@@ -161,6 +138,23 @@ const STATUS_LABEL: Record<string, string> = {
 		<!-- 正文（MDX） -->
 		<section class="section" data-reveal>
 			<div class="wrapper content-wrapper app-prose">
+				{
+					courseArchiveUrl && (
+						<aside aria-label="课程原始档案">
+							<p>
+								下文是作品集旧版记录。完整课程档案和后续更新请见 <a href={courseArchiveUrl}>HUAT Labwork ↗</a>。
+							</p>
+						</aside>
+					)
+				}
+				{
+					project.data.role && (
+						<p>
+							<strong>我的职责：</strong>
+							{project.data.role}
+						</p>
+					)
+				}
 				<Content components={{ ScreenshotGallery, CodePreview, MermaidDiagram, FileTree }} />
 			</div>
 		</section>
@@ -209,8 +203,50 @@ const STATUS_LABEL: Record<string, string> = {
 			{GISCUS_ENABLED && <Giscus />}
 		</div>
 
-		<nav class="detail-nav">
+		<nav class="detail-nav" aria-label="项目链接">
 			<div class="wrapper">
+				<div class="hero-actions">
+					{
+						demoUrl && (
+							<a class="btn btn-primary" href={demoUrl} target="_blank" rel="noopener noreferrer">
+								<Icon icon="rocket-launch" size="1.1em" /> 在线体验 ↗
+							</a>
+						)
+					}
+					{
+						sourceUrl && (
+							<a
+								class:list={['btn', { 'btn-primary': !demoUrl }]}
+								href={sourceUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<Icon icon="github-logo" size="1.1em" /> 查看源码 ↗
+							</a>
+						)
+					}
+					{
+						externalDeployUrl && externalDeployUrl !== demoUrl && (
+							<a class="btn" href={externalDeployUrl} target="_blank" rel="noopener noreferrer">
+								部署地址 ↗
+							</a>
+						)
+					}
+					{
+						courseArchiveUrl && (
+							<a class="btn" href={courseArchiveUrl}>
+								阅读课程档案 ↗
+							</a>
+						)
+					}
+					{
+						teamSiteUrl && (
+							<a class="btn" href={teamSiteUrl}>
+								车队官网与教程 ↗
+							</a>
+						)
+					}
+				</div>
 				<a href={withBase('/projects/')} class="back-link">
 					<Icon icon="arrow-left" size="1.1em" />
 					返回全部项目

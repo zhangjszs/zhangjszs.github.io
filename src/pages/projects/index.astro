@@ -4,8 +4,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import TagFilter from '../../components/TagFilter.astro';
+import { FEATURED_COURSE_IDS, LABWORK_INDEX_URL } from '../../data/project-destinations';
 
-const projects = await getCollection('projects');
+const projects = (await getCollection('projects')).filter(
+	(project) => project.data.category === 'personal' || FEATURED_COURSE_IDS.includes(project.id)
+);
 // 个人项目排在前面，课程实验（labwork）靠后
 const sortedProjects = projects.sort((a, b) => {
 	if (a.data.category !== b.data.category) return a.data.category === 'personal' ? -1 : 1;
@@ -28,7 +31,7 @@ const categories = [
 		<PageHeader
 			eyebrow="01 · projects"
 			title="项目"
-			description="个人项目与课程实验，每个条目都带完整的技术细节与复盘。"
+			description="个人项目记录我的职责、实现与验证，课程条目精选自 HUAT Labwork。"
 		>
 			<p class="stats-line">
 				<span><strong>{projects.length}</strong> 项目</span>
@@ -41,6 +44,7 @@ const categories = [
 			</p>
 		</PageHeader>
 
+		<p><a href={LABWORK_INDEX_URL}>全部课程档案 · HUAT Labwork ↗</a></p>
 		<TagFilter tags={allTags} categories={categories} />
 
 		<ul class="work-grid" data-reveal>

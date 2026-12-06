@@ -1,0 +1,25 @@
+---
+import { LAB_OS_URL } from '../data/project-destinations';
+---
+
+<a href={LAB_OS_URL} target="_blank" rel="noopener noreferrer" class="lab-os-link">
+	<span>进入 <span lang="en">Lab OS</span></span><span aria-hidden="true">↗</span>
+</a>
+<style>
+	.lab-os-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		white-space: nowrap;
+		font-size: 0.8rem;
+		font-weight: 650;
+		color: inherit;
+		text-decoration: none;
+		padding: 0.5rem 0.65rem;
+		border: 1px solid var(--lab-line, var(--border-strong));
+	}
+	.lab-os-link:hover,
+	.lab-os-link:focus-visible {
+		background: color-mix(in srgb, currentColor 12%, transparent);
+	}
+</style>

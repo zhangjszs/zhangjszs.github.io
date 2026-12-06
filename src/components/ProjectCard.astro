@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { withBase } from '../utils/paths';
+import { getCourseArchiveUrl } from '../data/project-destinations';
 
 interface Props {
 	project: CollectionEntry<'projects'>;
@@ -19,7 +20,8 @@ const { title, description, tags, techStack, category, difficulty, date, role } 
 const num = String(index).padStart(2, '0');
 const categoryLabel = category === 'personal' ? '个人项目' : '课程实验';
 const year = date ? date.split('-')[0] : '待补充';
-const detailHref = withBase(`/projects/${project.id}`);
+const archiveUrl = category === 'labwork' && mode === 'link' ? getCourseArchiveUrl(project.id) : undefined;
+const detailHref = archiveUrl ?? withBase(`/projects/${project.id}/`);
 const panelId = `work-panel-${project.id}`;
 const titleId = `work-title-${project.id}`;
 // 图版上的首字符：中文标题取首个汉字，英文标题取首字母大写
@@ -56,7 +58,7 @@ const glyph = /[一-龥]/.test(title[0]) ? title[0] : title[0].toUpperCase();
 				aria-controls={mode === 'expand' ? panelId : undefined}
 				data-work-open={mode === 'expand' ? panelId : undefined}
 			>
-				{title}
+				{title}{archiveUrl && <span aria-hidden="true"> ↗</span>}
 			</a>
 		</h2>
 		<p class="work-desc">{description}</p>

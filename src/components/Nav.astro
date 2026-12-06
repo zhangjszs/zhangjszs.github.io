@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import LabOSLink from './LabOSLink.astro';
 import { withBase } from '../utils/paths';
 import { SITE_NAME, SITE_ROLE, CONTACT } from '../data/site';
 
@@ -15,7 +16,7 @@ const { sections = [] } = Astro.props;
 
 const pageLinks: { label: string; href: string }[] = [
 	{ label: '首页', href: withBase('/') },
-	{ label: '作品', href: withBase('/projects/') },
+	{ label: '项目', href: withBase('/projects/') },
 	{ label: '笔记', href: withBase('/blog/') },
 	{ label: '关于', href: withBase('/about/') },
 	{ label: '联系', href: withBase('/#contact') },
@@ -60,6 +61,7 @@ const channels = CONTACT.filter((channel) => channel.href);
 					</button>
 				</template>
 			</menu-button>
+			<LabOSLink />
 		</div>
 	</div>
 	<noscript>
@@ -392,6 +394,16 @@ const channels = CONTACT.filter((channel) => channel.href);
 		color: var(--accent);
 		text-decoration: underline;
 		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 30em) {
+		.nav-bar {
+			gap: 0.5rem;
+		}
+		.brand-role,
+		.search-label {
+			display: none;
+		}
 	}
 
 	@media (min-width: 56em) {

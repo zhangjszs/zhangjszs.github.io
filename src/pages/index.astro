@@ -1,5 +1,6 @@
 ---
 import LabLayout from '../layouts/LabLayout.astro';
+import LabOSLink from '../components/LabOSLink.astro';
 import PerceptionScene from '../components/hero/PerceptionScene.astro';
 import MissionProjects from '../components/MissionProjects.astro';
 import { withBase } from '../utils/paths';
@@ -43,11 +44,11 @@ const capabilities = [
 			></a
 		>
 		<nav class="lab-nav" aria-label="主导航">
-			<a href="#works"><span>01</span> 作品</a><a href="#timeline"><span>02</span> 关于</a><a href="#contact"
-				><span>03</span> 联系</a
-			>
+			<a href={withBase('/projects/')}><span>01</span> 项目</a>
+			<a href={withBase('/blog/')}><span>02</span> 笔记</a>
+			<a href={withBase('/about/')}><span>03</span> 关于</a>
 		</nav>
-		<a class="resume-link" href={withBase('/resume/')}><span>查看简历</span><span aria-hidden="true">↗</span></a>
+		<LabOSLink />
 	</header>
 	<main id="main" data-pagefind-body>
 		<section class="lab-hero" aria-labelledby="hero-title">
@@ -194,19 +195,7 @@ const capabilities = [
 	.footer-links a:hover {
 		color: var(--lab-accent);
 	}
-	.resume-link {
-		display: flex;
-		align-items: center;
-		gap: 2rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--lab-line);
-		font-size: 0.8rem;
-	}
-	.resume-link:hover {
-		background: var(--lab-accent);
-		color: var(--lab-bg);
-		border-color: var(--lab-accent);
-	}
+
 	.lab-hero {
 		padding: 0 3.2%;
 	}
@@ -603,11 +592,7 @@ const capabilities = [
 		.lab-nav a > span {
 			display: none;
 		}
-		.resume-link {
-			gap: 0.7rem;
-			padding: 0.55rem 0.65rem;
-			font-size: 0.7rem;
-		}
+
 		.lab-hero {
 			padding: 0 5%;
 		}
