@@ -3,26 +3,23 @@
 // https://docs.astro.build/en/basics/layouts/
 
 import BackToTop from '../components/BackToTop.astro';
-import Footer from '../components/Footer.astro';
 // Component Imports
 import MainHead from '../components/MainHead.astro';
-import Nav from '../components/Nav.astro';
 import ScrollProgress from '../components/ScrollProgress.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 
 // 透传给 MainHead 的 SEO 字段（保持单一事实源：见 src/data/site.ts 与 MainHead.astro 的 Props）
 interface Props {
+	quiet?: boolean;
 	title?: string | undefined;
 	description?: string | undefined;
 	ogType?: 'website' | 'article' | undefined;
 	publishedTime?: string | undefined;
 	author?: string | undefined;
 	ogDescription?: string | undefined;
-	/** 首页传入本页区块，顶栏渲染为区块导航 */
-	sections?: { id: string; label: string }[];
 }
 
-const { title, description, ogType, publishedTime, author, ogDescription, sections = [] } = Astro.props;
+const { title, description, ogType, publishedTime, author, ogDescription, quiet = false } = Astro.props;
 ---
 
 <html lang="zh-CN">
@@ -37,16 +34,16 @@ const { title, description, ogType, publishedTime, author, ogDescription, sectio
 		/>
 	</head>
 	<body>
-		<ScrollProgress />
+		{!quiet && <ScrollProgress />}
 		<a class="skip-link" href="#main">跳到主要内容</a>
 		<div class="stack">
-			<slot name="header"><Nav sections={sections} /></slot>
+			<slot name="header" />
 			<main id="main">
 				<slot />
 			</main>
-			<slot name="footer"><Footer /></slot>
+			<slot name="footer" />
 		</div>
-		<BackToTop />
+		{!quiet && <BackToTop />}
 		<SearchDialog />
 
 		<script>

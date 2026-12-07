@@ -1,0 +1,171 @@
+---
+import type { ComponentProps } from 'astro/types';
+import BaseLayout from './BaseLayout.astro';
+import LabOSLink from '../components/LabOSLink.astro';
+import { CONTACT, SITE_NAME } from '../data/site';
+import { withBase } from '../utils/paths';
+
+type Props = Omit<ComponentProps<typeof BaseLayout>, 'quiet'>;
+const props = Astro.props;
+const pages = [
+	{ path: '/projects/', name: '项目' },
+	{ path: '/blog/', name: '笔记' },
+	{ path: '/about/', name: '关于' },
+];
+const active = (path: string) => (Astro.url.pathname === withBase(path) ? 'page' : undefined);
+const email = CONTACT.find(({ label }) => label === 'Email')?.href;
+const github = CONTACT.find(({ label }) => label === 'GitHub')?.href;
+---
+
+<BaseLayout {...props} quiet>
+	<header slot="header" class="reading-header reading-width" data-pagefind-ignore>
+		<a class="site-name" href={withBase('/')} lang="en">{SITE_NAME}</a>
+		<nav aria-label="主导航">
+			{
+				pages.map(({ path, name }) => (
+					<a href={withBase(path)} aria-current={active(path)}>
+						{name}
+					</a>
+				))
+			}
+			<LabOSLink />
+		</nav>
+	</header>
+
+	<div class="reading-page reading-width"><slot /></div>
+
+	<footer slot="footer" class="reading-footer reading-width" data-pagefind-ignore>
+		{github && <a href={github}>GitHub ↗</a>}
+		{email && <a href={email}>邮箱</a>}
+		<a href={withBase('/resume/')}>简历</a>
+		<button type="button" data-search-open>搜索</button>
+		<a href={withBase('/rss.xml')}>RSS</a>
+	</footer>
+</BaseLayout>
+
+<style>
+	.reading-width {
+		width: min(100% - 2.5rem, 39rem);
+		margin-inline: auto;
+	}
+
+	.reading-header,
+	.reading-header nav,
+	.reading-footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 1.1rem;
+	}
+
+	.reading-header {
+		justify-content: space-between;
+		padding-block: clamp(1.5rem, 6vw, 4.25rem) 0.5rem;
+	}
+
+	.reading-header a,
+	.reading-header :global(.lab-os-link),
+	.reading-footer a,
+	.reading-footer button {
+		display: inline-flex;
+		min-block-size: 44px;
+		align-items: center;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+
+	.reading-header :global(.lab-os-link),
+	.reading-footer button {
+		border: 0;
+		padding: 0;
+		background: transparent;
+		font-weight: 400;
+	}
+
+	.reading-footer button {
+		cursor: pointer;
+		font-family: inherit;
+	}
+
+	.reading-header a:hover,
+	.reading-header :global(.lab-os-link:hover),
+	.reading-header :global(.lab-os-link:focus-visible),
+	.reading-footer a:hover,
+	.reading-footer button:hover {
+		color: var(--link-color);
+		background: transparent;
+	}
+
+	.reading-header a[aria-current='page'] {
+		color: var(--foreground);
+		font-weight: 650;
+	}
+
+	.reading-page {
+		padding-block-start: clamp(1.3rem, 4.2vw, 3.25rem);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.reading-page :global(h1) {
+		font: 580 clamp(2rem, 5vw, 3rem) / 1.18 var(--font-serif);
+		letter-spacing: -0.03em;
+		margin-block: 0 1rem;
+	}
+
+	.reading-page :global(.reading-meta) {
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+	}
+
+	.reading-page :global(.reading-body) {
+		margin-block-start: 1.75rem;
+	}
+
+	.reading-page :global(.reading-list) {
+		list-style: none;
+		padding: 0;
+		margin-block: 0.8rem 1.8rem;
+	}
+
+	.reading-page :global(.reading-list li + li) {
+		margin-block-start: 0.95rem;
+	}
+
+	.reading-page :global(.reading-list p) {
+		margin-block: 0.15rem 0;
+		color: var(--muted-foreground);
+		font-size: 0.925rem;
+	}
+
+	.reading-page :global(.reading-links) {
+		margin-block-start: 2.25rem;
+		padding-block-start: 1rem;
+		border-block-start: 1px solid var(--border);
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 1.15rem;
+		row-gap: 0.4rem;
+	}
+
+	.reading-page :global(.app-prose table) {
+		display: block;
+		overflow-x: auto;
+		word-break: normal;
+		overflow-wrap: normal;
+	}
+
+	.reading-footer {
+		margin-block: 2rem;
+	}
+
+	@media (max-width: 28rem) {
+		.reading-header,
+		.reading-header nav,
+		.reading-footer {
+			column-gap: 0.85rem;
+		}
+	}
+</style>

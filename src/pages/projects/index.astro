@@ -1,126 +1,39 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-import TagFilter from '../../components/TagFilter.astro';
-import { FEATURED_COURSE_IDS, LABWORK_INDEX_URL } from '../../data/project-destinations';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { LABWORK_INDEX_URL } from '../../data/project-destinations';
+import { withBase } from '../../utils/paths';
 
-const projects = (await getCollection('projects')).filter(
-	(project) => project.data.category === 'personal' || FEATURED_COURSE_IDS.includes(project.id)
-);
-// 个人项目排在前面，课程实验（labwork）靠后
-const sortedProjects = projects.sort((a, b) => {
-	if (a.data.category !== b.data.category) return a.data.category === 'personal' ? -1 : 1;
-	return 0;
-});
-const allTags = projects.flatMap((p) => p.data.tags);
-const uniqueTags = [...new Set(allTags)];
-const allTech = [...new Set(projects.flatMap((p) => p.data.techStack))];
-const personalCount = projects.filter((p) => p.data.category === 'personal').length;
-
-// 分类筛选按钮
-const categories = [
-	{ value: 'personal', label: '个人项目' },
-	{ value: 'labwork', label: '课程实验' },
-];
+const personal = (await getCollection('projects')).filter(({ data }) => data.category === 'personal');
+const indexEntries = new Map([
+	['ros2-lts-final', ['ROS 2 无人车工程', '锥桶感知、闭环仿真与故障验证。']],
+	['physvis', ['PhysVis', '能动手调参的高中物理实验。']],
+	['keyboard-interrupt-lab', ['按下一个键之后', '逐步观察键盘中断如何唤醒进程。']],
+	['ros1-lts-final', ['ROS 1 无人车工程', '感知、规划和控制的早期工程基线。']],
+	['weibo-sentiment-analysis', ['微博舆情分析', '从微博评论到趋势与情感分析。']],
+	['satellite-overpass', ['SatelliteOverpass', '计算卫星何时从指定位置上空经过。']],
+	['quant-research', ['量化研究工程', '用离线回放检查成交与交易成本。']],
+]);
+const ranks = new Map([...indexEntries.keys()].map((id, index) => [id, index]));
+personal.sort((a, b) => (ranks.get(a.id) ?? ranks.size) - (ranks.get(b.id) ?? ranks.size));
 ---
 
-<BaseLayout title="项目 | Kerwin Zhang" description="个人项目与课程实验作品集。">
-	<div class="wrapper" data-pagefind-body>
-		<PageHeader
-			eyebrow="01 · projects"
-			title="项目"
-			description="个人项目记录我的职责、实现与验证，课程条目精选自 HUAT Labwork。"
-		>
-			<p class="stats-line">
-				<span><strong>{projects.length}</strong> 项目</span>
-				<span class="sep">/</span>
-				<span><strong>{personalCount}</strong> 个人</span>
-				<span class="sep">/</span>
-				<span><strong>{allTech.length}</strong> 技术</span>
-				<span class="sep">/</span>
-				<span><strong>{uniqueTags.length}</strong> 标签</span>
-			</p>
-		</PageHeader>
-
-		<p><a href={LABWORK_INDEX_URL}>全部课程档案 · HUAT Labwork ↗</a></p>
-		<TagFilter tags={allTags} categories={categories} />
-
-		<ul class="work-grid" data-reveal>
+<ReadingLayout title="项目 | Kerwin Zhang" description="无人车系统、物理仿真和其他工程项目。">
+	<section data-pagefind-body>
+		<h1>项目</h1>
+		<ul class="reading-list">
 			{
-				sortedProjects.map((project, i) => (
-					<li
-						class="work-cell"
-						data-project-tags={JSON.stringify(project.data.tags)}
-						data-project-category={project.data.category}
-					>
-						<ProjectCard project={project} index={i + 1} />
-					</li>
-				))
+				personal.map(({ id, data }) => {
+					const [name, summary] = indexEntries.get(id) ?? [data.title, data.description];
+					return (
+						<li>
+							<a href={withBase(`/projects/${id}/`)}>{name}</a>
+							<p>{summary}</p>
+						</li>
+					);
+				})
 			}
 		</ul>
-		<div class="page-end"></div>
-	</div>
-
-	<script>
-		import { initMotion } from '../../scripts/motion/core';
-		initMotion();
-	</script>
-
-	<style>
-		.stats-line {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.6rem;
-			align-items: baseline;
-			font-family: var(--font-mono);
-			font-size: var(--text-sm);
-			color: var(--muted-foreground);
-			margin: 0.5rem 0 0;
-		}
-
-		.stats-line strong {
-			color: var(--accent);
-			font-weight: 600;
-		}
-
-		.stats-line .sep {
-			color: var(--border-strong);
-		}
-
-		.work-grid {
-			display: grid;
-			gap: 1.5rem;
-			grid-template-columns: minmax(0, 1fr);
-			align-items: start;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-		}
-
-		.work-cell {
-			display: flex;
-		}
-
-		.work-cell :global(.work) {
-			flex: 1;
-		}
-
-		@media (min-width: 44em) {
-			.work-grid {
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-			}
-		}
-
-		@media (min-width: 68em) {
-			.work-grid {
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-			}
-		}
-
-		.page-end {
-			height: clamp(3rem, 8vw, 6rem);
-		}
-	</style>
-</BaseLayout>
+		<p>本科课程实验和源码统一收录在 <a href={LABWORK_INDEX_URL}>HUAT Labwork ↗</a>。</p>
+	</section>
+</ReadingLayout>

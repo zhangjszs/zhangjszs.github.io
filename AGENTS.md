@@ -21,7 +21,7 @@ Astro 7 static personal showcase (`personal-showcase`)，Node ≥ 22.23.4，中�
 - `src/content/{projects,blog}/` — MDX 内容集合；schema 在 `src/content.config.ts`（Zod）。
 - `src/components/hero/PointCloudHero.astro` — Three.js 点云签名交互；当前首页改版后**未挂载**（组件与 `public/assets/pointcloud/` 数据保留，等真实点云再接入）。
 - `src/scripts/motion/core.ts` — GSAP / Lenis 动效客户端入口。
-- `src/layouts/BaseLayout.astro` — 全局壳（Nav/Footer/滚动进度/搜索/code-copy 等增强脚本）。
+- `src/layouts/BaseLayout.astro` — 全局壳（SEO、搜索、代码复制）；首页保留独立短文，内页统一使用 `ReadingLayout.astro` 的单栏导航和页脚。
 - `src/data/{site,resume,updates,links}.ts` — 站点元信息与内容数据。
 - `src/utils/paths.ts` — `withBase()`：所有站内绝对路径**必须**用它拼 base，否则切子路径部署会 404。
 - 双语机制：`src/components/Bilingual.astro` 接收 `{zh, en}` 文本对，渲染 `.t-zh`/`.t-en` 两个 span，由祖先容器（如 `/resume` 的 `data-lang`）控制显隐；`src/styles/global.css` 与页面样式驱动切换，默认中文。
@@ -31,7 +31,7 @@ Astro 7 static personal showcase (`personal-showcase`)，Node ≥ 22.23.4，中�
 
 ## Adding content
 
-- **新作品**：在 `src/content/projects/` 新建 `.mdx`，正文说明背景、职责、实现和验证边界。完整列表在 `/projects/`，首页只在 `src/pages/index.astro` 的短文里链接少量代表作，不维护第二份项目正文。课程长文以 HUAT Labwork 为准。
+- **新作品**：在 `src/content/projects/` 新建 `.mdx`，正文说明背景、职责、实现和验证边界。个人项目索引在 `/projects/`，首页只在 `src/pages/index.astro` 的短文里链接少量代表作，不维护第二份项目正文。课程长文以 HUAT Labwork 为准。
 - **新博客**：`src/content/blog/` 新建 `.mdx`，必填 `title/description/date/tags`；RSS feed 自动同步（按日期倒序，仅含 `date` 已设置的文章）。
 
 ## Deployment

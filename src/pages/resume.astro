@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import { resolve } from 'node:path';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import ReadingLayout from '../layouts/ReadingLayout.astro';
 import Bi from '../components/Bilingual.astro';
 import Icon from '../components/Icon.astro';
 import { RESUME } from '../data/resume';
@@ -25,9 +25,9 @@ const hasZhPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-en.pdf'));
 ---
 
-<BaseLayout title={`简历 | ${r.name}`} description="Kerwin Zhang 的简历（中英双语）。">
-	<div class="wrapper resume-page" data-lang="zh" data-pagefind-body>
-		<header class="resume-head" data-reveal>
+<ReadingLayout title={`简历 | ${r.name}`} description="Kerwin Zhang 的简历（中英双语）。">
+	<div class="resume-page" data-lang="zh" data-pagefind-body>
+		<header class="resume-head">
 			<div class="resume-id">
 				<h1>{r.name}</h1>
 				<p class="resume-title"><Bi t={r.title} /></p>
@@ -90,12 +90,12 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 			</div>
 		</header>
 
-		<section class="resume-section" data-reveal>
+		<section class="resume-section">
 			<h2 class="section-head"><span class="t-zh">简介</span><span class="t-en">Summary</span></h2>
 			<p class="summary"><Bi t={r.summary} /></p>
 		</section>
 
-		<section class="resume-section" data-reveal>
+		<section class="resume-section">
 			<h2 class="section-head"><span class="t-zh">教育背景</span><span class="t-en">Education</span></h2>
 			{
 				r.education.map((e) => (
@@ -125,7 +125,7 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 			}
 		</section>
 
-		<section class="resume-section" data-reveal>
+		<section class="resume-section">
 			<h2 class="section-head"><span class="t-zh">车队经历</span><span class="t-en">Experience</span></h2>
 			{
 				r.experience.map((e) => (
@@ -153,7 +153,7 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 			}
 		</section>
 
-		<section class="resume-section" data-reveal>
+		<section class="resume-section">
 			<h2 class="section-head"><span class="t-zh">项目经历</span><span class="t-en">Projects</span></h2>
 			{
 				r.projects.map((e) => (
@@ -189,21 +189,24 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 			}
 		</section>
 
-		<section class="resume-section" data-reveal>
+		<section class="resume-section">
 			<h2 class="section-head"><span class="t-zh">技能</span><span class="t-en">Skills</span></h2>
 			<div class="skill-row">
-				{r.skills.zh.map((s) => <span class="skill-pill t-zh">{s}</span>)}
-				{r.skills.en.map((s) => <span class="skill-pill t-en">{s}</span>)}
+				{r.skills.zh.map((s) => <span class="resume-skill t-zh">{s}</span>)}
+				{r.skills.en.map((s) => <span class="resume-skill t-en">{s}</span>)}
 			</div>
 		</section>
-		<div class="page-end"></div>
 	</div>
 
 	<script>
 		const page = document.querySelector('.resume-page');
 		if (page) {
-			const saved = localStorage.getItem('resume-lang');
-			if (saved === 'en' || saved === 'zh') page.setAttribute('data-lang', saved);
+			try {
+				const saved = localStorage.getItem('resume-lang');
+				if (saved === 'en' || saved === 'zh') page.setAttribute('data-lang', saved);
+			} catch {
+				/* The language switch still works without storage. */
+			}
 			const sync = () => {
 				const lang = page.getAttribute('data-lang');
 				page.querySelectorAll<HTMLButtonElement>('[data-lang-btn]').forEach((btn) => {
@@ -213,7 +216,11 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 			page.querySelectorAll<HTMLButtonElement>('[data-lang-btn]').forEach((btn) => {
 				btn.addEventListener('click', () => {
 					page.setAttribute('data-lang', btn.dataset.langBtn!);
-					localStorage.setItem('resume-lang', btn.dataset.langBtn!);
+					try {
+						localStorage.setItem('resume-lang', btn.dataset.langBtn!);
+					} catch {
+						/* Persistence is optional. */
+					}
 					sync();
 				});
 			});
@@ -222,239 +229,68 @@ const hasEnPdf = existsSync(resolve(process.cwd(), 'public/assets/resume/resume-
 	</script>
 
 	<style>
-		/* 双语显隐：由容器 data-lang 驱动（.t-* 由 Bilingual 子组件渲染，需 :global 穿透作用域） */
-		.resume-page[data-lang='zh'] :global(.t-en) {
-			display: none;
-		}
+		.resume-page[data-lang='zh'] :global(.t-en),
 		.resume-page[data-lang='en'] :global(.t-zh) {
 			display: none;
 		}
 
-		.resume-page {
-			max-width: 52rem;
-		}
-
-		.resume-head {
-			display: flex;
-			flex-direction: column;
-			gap: 1.5rem;
-			padding: clamp(3.5rem, 8vw, 5.5rem) 0 2rem;
-			border-bottom: 1px solid var(--border);
-		}
-
-		.resume-head h1 {
-			font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl));
-			letter-spacing: -0.03em;
-			margin: 0 0 0.5rem;
-		}
-
-		.resume-title {
-			color: var(--accent);
-			font-size: var(--text-md);
-			margin: 0 0 1rem;
-		}
-
-		.resume-contact {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.5rem 1.5rem;
-		}
-
-		.resume-contact a {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.4rem;
-			font-family: var(--font-mono);
-			font-size: var(--text-sm);
+		.resume-title,
+		.entry-period,
+		.entry-org {
 			color: var(--muted-foreground);
-			text-decoration: none;
 		}
 
-		.resume-contact a:hover {
-			color: var(--accent);
+		.resume-contact,
+		.resume-actions,
+		.entry-line,
+		.lang-switch,
+		.pdf-links,
+		.skill-row {
+			display: flex;
+			align-items: baseline;
+			flex-wrap: wrap;
+			gap: 0.25rem 0.85rem;
 		}
 
 		.resume-actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 1rem;
-			align-items: center;
-		}
-
-		.lang-switch {
-			display: inline-flex;
-			border: 1px solid var(--border);
-			border-radius: var(--radius-full);
-			overflow: hidden;
+			margin-top: 0.7rem;
 		}
 
 		.lang-btn {
-			padding: 0.45rem 1.1rem;
+			padding: 0.35rem 0.65rem;
+			color: var(--link-color);
+			border: 1px solid var(--border);
 			background: transparent;
-			color: var(--muted-foreground);
-			border: 0;
-			font-weight: 600;
-			font-size: var(--text-sm);
 			cursor: pointer;
-			transition:
-				background-color 0.2s var(--ease-out),
-				color 0.2s var(--ease-out);
 		}
 
 		.lang-btn[aria-selected='true'] {
-			background: var(--accent);
-			color: var(--accent-foreground);
-		}
-
-		.pdf-links {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.6rem;
-		}
-
-		.pdf-btn {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.45rem;
-			padding: 0.45rem 1rem;
-			border: 1px solid var(--border);
-			border-radius: var(--radius-full);
 			color: var(--foreground);
-			text-decoration: none;
-			font-size: var(--text-sm);
-			font-weight: 600;
-			transition:
-				border-color 0.2s var(--ease-out),
-				color 0.2s var(--ease-out);
-		}
-
-		.pdf-glyph {
-			font-family: var(--font-mono);
-			color: var(--accent);
-		}
-
-		.pdf-btn:hover {
-			border-color: var(--accent);
-			color: var(--accent);
-		}
-
-		.resume-section {
-			padding: 2.25rem 0;
-			border-bottom: 1px solid var(--border);
+			border-color: currentColor;
+			font-weight: 650;
 		}
 
 		.section-head {
-			font-family: var(--font-mono);
-			font-size: var(--text-sm);
-			font-weight: 500;
-			letter-spacing: 0.08em;
-			color: var(--accent);
-			margin: 0 0 1.5rem;
-			text-transform: uppercase;
+			font-size: var(--text-xl);
+			margin-block-end: 0.6rem;
 		}
 
-		.summary {
-			color: var(--foreground);
-			line-height: 1.9;
-			margin: 0;
-		}
-
-		.entry {
-			display: flex;
-			flex-direction: column;
-			gap: 0.4rem;
-			padding: 1rem 0;
+		.resume-section {
+			margin-top: 1.75rem;
 		}
 
 		.entry + .entry {
-			border-top: 1px dashed var(--border);
-		}
-
-		.entry-line {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: space-between;
-			gap: 0.5rem;
-			align-items: baseline;
-		}
-
-		.entry-title {
-			font-size: var(--text-base);
-			color: var(--foreground);
-		}
-
-		.entry-period {
-			font-family: var(--font-mono);
-			font-size: var(--text-xs);
-			color: var(--muted-foreground);
-		}
-
-		.entry-org {
-			font-size: var(--text-sm);
-			color: var(--accent);
+			margin-top: 1rem;
 		}
 
 		.entry ul {
-			margin: 0.4rem 0 0;
-			padding-left: 1.25rem;
-			display: flex;
-			flex-direction: column;
-			gap: 0.35rem;
+			margin-block: 0.4rem;
+			padding-inline-start: 1.25rem;
 		}
 
-		.entry li {
-			color: var(--muted-foreground);
-			line-height: 1.7;
-			font-size: var(--text-sm);
-		}
-
-		.entry li::marker {
-			color: var(--accent);
-		}
-
-		.project-evidence {
-			align-self: flex-start;
-			color: var(--accent);
-			font-size: var(--text-sm);
-			text-decoration: underline;
-		}
-
-		.project-evidence:focus-visible {
-			outline: 2px solid var(--accent);
-			outline-offset: 4px;
-		}
-
-		.skill-row {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.6rem;
-		}
-
-		.skill-pill {
-			padding: 0.4rem 0.9rem;
-			background: var(--surface);
-			border: 1px solid var(--border);
-			border-radius: var(--radius-full);
-			font-family: var(--font-mono);
-			font-size: var(--text-sm);
-			color: var(--foreground);
-		}
-
-		.page-end {
-			height: clamp(3rem, 8vw, 6rem);
-		}
-
-		@media (min-width: 50em) {
-			.resume-head {
-				flex-direction: row;
-				justify-content: space-between;
-				align-items: flex-end;
-			}
-
-			.resume-actions {
-				flex-direction: column;
-				align-items: flex-end;
-			}
+		.entry-period,
+		.entry-org {
+			font-size: 0.875rem;
 		}
 	</style>
-</BaseLayout>
+</ReadingLayout>
