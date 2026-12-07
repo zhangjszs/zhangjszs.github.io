@@ -1,759 +1,293 @@
 ---
-import LabLayout from '../layouts/LabLayout.astro';
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import LabOSLink from '../components/LabOSLink.astro';
-import PerceptionScene from '../components/hero/PerceptionScene.astro';
-import MissionProjects from '../components/MissionProjects.astro';
-import { withBase } from '../utils/paths';
+import { LABWORK_INDEX_URL } from '../data/project-destinations';
 import { CONTACT, SITE_NAME } from '../data/site';
-import { RESUME } from '../data/resume';
+import { withBase } from '../utils/paths';
+
 const email = CONTACT.find((channel) => channel.label === 'Email')!;
 const github = CONTACT.find((channel) => channel.label === 'GitHub')!;
-const capabilities = [
+const physvis = await getEntry('projects', 'physvis');
+const projects = [
 	{
-		num: '01',
-		name: 'PERCEPTION',
-		title: '从点云里，看见世界。',
-		text: '激光雷达点云处理、地面分割与锥桶检测。让原始传感器输入成为可理解的环境。',
-		tools: 'LiDAR / RANSAC / C++',
+		title: 'ROS2-LTS-Final',
+		area: '自动驾驶系统',
+		summary: '参与 FSAC 无人车工作区维护、系统集成与仿真验证。案例页区分软件回归、仿真与仍待实车验证的部分。',
+		href: withBase('/projects/ros2-lts-final/'),
+		action: '查看工程案例',
 	},
 	{
-		num: '02',
-		name: 'PLANNING',
-		title: '从可能中，找到路径。',
-		text: '把环境模型连接到路径规划与控制，通过可复现的仿真实验验证模块接口与系统行为。',
-		tools: 'ROS / PATH PLANNING / PYTHON',
+		title: 'PhysVis',
+		area: '交互式物理仿真',
+		summary: '把物理求解和界面渲染分开，让实验可以调参、观察曲线，并追溯模型如何得到结果。',
+		href: withBase('/projects/physvis/'),
+		action: '查看项目',
+		demo: physvis?.data.demoUrl,
 	},
 	{
-		num: '03',
-		name: 'ENGINEERING',
-		title: '让想法，真正运行。',
-		text: '模块化系统、跨语言工具与可复现实验。从自动驾驶到轨道计算，持续把问题写成工程。',
-		tools: 'C++20 / CMAKE / GIT',
+		title: 'HUAT Labwork',
+		area: '大学课程实验档案',
+		summary: '整理大学期间的课程实验、作业源码与设计笔记。长文和可玩的课程实验留在独立档案站。',
+		href: LABWORK_INDEX_URL,
+		action: '浏览课程档案 ↗',
 	},
 ];
 ---
 
-<LabLayout
-	title={`${SITE_NAME} — 感知未知，构建可能`}
-	description="Kerwin Zhang 的交互式工程作品集。探索 3D 自动驾驶实验场、LiDAR 感知、路径规划与 C++ 项目。"
+<BaseLayout
+	title={SITE_NAME}
+	description="Kerwin Zhang 的个人主页。关注自动驾驶系统集成、LiDAR 感知与 ROS 2，收录精选项目、技术笔记与联系方式。"
 >
-	<header class="lab-header" data-pagefind-ignore>
-		<a class="lab-brand" href={withBase('/')} aria-label={`${SITE_NAME} 首页`}
-			><span class="brand-mark" aria-hidden="true">k<span>z</span>.</span><span class="brand-name"
-				>KERWIN<br />ZHANG</span
-			></a
-		>
-		<nav class="lab-nav" aria-label="主导航">
-			<a href={withBase('/projects/')}><span>01</span> 项目</a>
-			<a href={withBase('/blog/')}><span>02</span> 笔记</a>
-			<a href={withBase('/about/')}><span>03</span> 关于</a>
-		</nav>
-		<LabOSLink />
-	</header>
-	<main id="main" data-pagefind-body>
-		<section class="lab-hero" aria-labelledby="hero-title">
-			<div class="hero-meta">
-				<p>INDEPENDENT MIND. ENGINEERING HANDS.</p><span><i aria-hidden="true"></i> 开放实习 / 项目合作</span>
-			</div>
-			<div class="hero-experiment">
-				<div class="hero-copy">
-					<p class="hero-eyebrow"><span class="cross" aria-hidden="true">+</span> AUTONOMOUS EXPLORATIONS / 001</p>
-					<h1 id="hero-title">
-						<span>SEE THE</span><span class="hero-accent">UNSEEN<span class="hero-period">.</span></span><span
-							class="sr-only">Kerwin Zhang · 自动驾驶、感知与规划</span
-						>
-					</h1>
-					<div class="hero-note">
-						<p class="hero-chinese">感知未知，<br />构建可能。</p><p class="hero-description">
-							我是 Kerwin，有 FSAC 感知与规划项目经历。<br />把点云变成环境，把算法变成能跑起来的系统。
-						</p><a class="hero-cta" href="#works">探索我的作品 <span aria-hidden="true">↘</span></a>
-					</div>
-				</div>
-				<div class="hero-scene"><PerceptionScene /></div>
-				<div class="hero-side-label" aria-hidden="true">EST. 2022 / ALWAYS IN PROGRESS</div>
-			</div>
-			<div class="hero-footer">
-				<p><span class="coordinate-cross" aria-hidden="true">⌖</span> HUAT / FSAC TEAM</p><p class="hero-scroll">
-					SCROLL TO DISCOVER <span aria-hidden="true">↓</span>
-				</p><p>CODE MEETS THE PHYSICAL WORLD.</p>
-			</div>
-		</section>
-		<div class="discipline-strip" aria-label="技术方向">
-			<span>PERCEPTION</span><span class="strip-star" aria-hidden="true">✳</span><span>PLANNING</span><span
-				class="strip-star"
-				aria-hidden="true">✳</span
-			><span>CONTROL</span><span class="strip-star" aria-hidden="true">✳</span><span>EXPLORATION</span><span
-				class="strip-star"
-				aria-hidden="true">✳</span
-			>
+	<header class="portfolio-header" slot="header" data-pagefind-ignore>
+		<div class="portfolio-top">
+			<a class="wordmark" href={withBase('/')}>KZ<span aria-hidden="true">.</span><span class="sr-only"> 首页</span></a>
+			<nav aria-label="主导航">
+				<a href={withBase('/projects/')}>项目</a>
+				<a href={withBase('/blog/')}>笔记</a>
+				<a href={withBase('/about/')}>关于</a>
+			</nav>
+			<LabOSLink />
 		</div>
-		<MissionProjects />
-		<section class="lab-about" id="timeline" aria-labelledby="about-title">
-			<div class="section-eyebrow"><span>02 / THE PERSON IN THE LOOP</span><span>ABOUT ME</span></div>
-			<div class="about-intro" data-lab-reveal>
-				<h2 id="about-title">不止于屏幕。<br /><span>让代码走进现实。</span></h2><div class="about-copy">
-					<p>{RESUME.summary.zh}</p><p>
-						对我来说，有意思的工程总发生在边界上：软件与硬件、数学与现实、一个想法与一个真正运行的系统之间。
-					</p><a href={withBase('/about/')}>更多关于我 <span aria-hidden="true">↗</span></a>
-				</div>
+	</header>
+
+	<div class="portfolio" data-pagefind-body>
+		<section class="intro" aria-labelledby="intro-title">
+			<p class="eyebrow">工程作品集</p>
+			<h1 id="intro-title" lang="en">{SITE_NAME}</h1>
+			<p class="specialty">自动驾驶系统集成 · LiDAR 感知 · ROS 2</p>
+			<p class="intro-copy">
+				我参与了 FSAC 无人车工程，关注如何把传感器、算法和软件模块接成可运行的系统，并用可复现的实验验证结果。
+			</p>
+			<ul id="contact" class="intro-links" aria-label="简历与联系方式">
+				<li><a href={github.href}>GitHub ↗</a></li>
+				<li><a href={email.href}>邮箱</a></li>
+				<li><a href={withBase('/resume/')}>简历</a></li>
+			</ul>
+		</section>
+
+		<section id="works" aria-labelledby="works-title">
+			<div class="section-heading">
+				<h2 id="works-title">精选项目</h2>
+				<a href={withBase('/projects/')}>全部项目 <span aria-hidden="true">→</span></a>
 			</div>
-			<div class="capabilities" id="skills">
+			<ul class="project-list">
 				{
-					capabilities.map((item) => (
-						<article class="capability" data-lab-reveal>
-							<>
-								<div class="capability-index">
-									<>
-										<span>{item.num}</span>
-										<span aria-hidden="true">↗</span>
-									</>
+					projects.map(({ title, area, summary, href, action, demo }) => (
+						<li>
+							<article class="project-row" data-selected-project>
+								<div>
+									<p class="project-area">{area}</p>
+									<h3>
+										<a href={href} lang="en">
+											{title}
+										</a>
+									</h3>
 								</div>
-								<p class="capability-name">{item.name}</p>
-								<h3>{item.title}</h3>
-								<p class="capability-text">{item.text}</p>
-								<p class="capability-tools">{item.tools}</p>
-							</>
-						</article>
+								<div class="project-description">
+									<p>{summary}</p>
+									<div class="actions">
+										<a href={href}>{action}</a>
+										{demo && <a href={demo}>运行演示 ↗</a>}
+									</div>
+								</div>
+							</article>
+						</li>
 					))
 				}
-			</div>
+			</ul>
 		</section>
-		<section class="lab-contact" id="contact" aria-labelledby="contact-title">
-			<div class="contact-topline"><span>03 / NEXT MISSION</span><span>LET'S MAKE IT HAPPEN.</span></div><h2
-				id="contact-title"
-				data-lab-reveal
-			>
-				GOT A<br />WILD IDEA<span>?</span>
-			</h2><div class="contact-bottom">
-				<p>实习机会、项目合作，<br />或者一个值得折腾的技术问题。</p><a class="contact-email" href={email.href}
-					>{email.value}<span aria-hidden="true">↗</span></a
-				>
-			</div>
-		</section>
-	</main>
-	<footer class="lab-footer" data-pagefind-ignore>
-		<a class="footer-signature" href={withBase('/')} aria-label="返回首页">KZ<span>↗</span></a><div
-			class="footer-links"
-		>
-			<a href={github.href} target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href={withBase('/blog/')}>笔记</a
-			><a href={withBase('/resume/')}>简历</a><a href={withBase('/rss.xml')}>RSS</a>
-		</div><p>© {new Date().getFullYear()} KERWIN ZHANG<br /><span>BUILT WITH ASTRO + THREE.JS</span></p><a
-			href="#main"
-			class="back-top"
-			aria-label="返回顶部">↑</a
-		>
-	</footer>
-	<script>
-		import '../scripts/lab-home';
-	</script>
-</LabLayout>
-<style>
-	.lab-header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1.5rem;
-		margin: 0 3.2%;
-		min-height: 102px;
-		border-bottom: 1px solid var(--lab-line);
-	}
-	.lab-brand {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	.brand-mark {
-		color: var(--lab-accent);
-		font-size: 3.2rem;
-		font-weight: 850;
-		letter-spacing: -0.14em;
-		line-height: 1;
-	}
-	.brand-mark > span {
-		display: inline-block;
-		transform: skewY(-12deg);
-	}
-	.brand-name {
-		font-size: 0.72rem;
-		font-weight: 650;
-		line-height: 1.25;
-		letter-spacing: 0.08em;
-	}
-	.lab-nav {
-		display: flex;
-		gap: clamp(1.25rem, 4vw, 4rem);
-	}
-	.lab-nav a {
-		font-size: 0.85rem;
-	}
-	.lab-nav a > span {
-		margin-right: 0.45rem;
-		font: 0.6rem var(--font-mono);
-		color: var(--lab-muted);
-	}
-	.lab-nav a:hover,
-	.footer-links a:hover {
-		color: var(--lab-accent);
-	}
+	</div>
 
-	.lab-hero {
-		padding: 0 3.2%;
+	<footer class="portfolio-footer" slot="footer" data-pagefind-ignore>
+		<p>© {new Date().getFullYear()} {SITE_NAME}</p>
+		<div><button type="button" data-search-open>搜索</button><a href={withBase('/rss.xml')}>RSS</a></div>
+	</footer>
+</BaseLayout>
+
+<style>
+	.portfolio-top,
+	.portfolio,
+	.portfolio-footer {
+		width: min(100% - 2rem, 58rem);
+		margin-inline: auto;
 	}
-	.hero-meta,
-	.hero-footer {
+	.portfolio-header {
+		border-bottom: 1px solid var(--border);
+	}
+	.portfolio-top {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		font: 0.65rem var(--font-mono);
-		letter-spacing: 0.045em;
+		gap: clamp(0.5rem, 3vw, 2rem);
+		min-height: 3.8rem;
 	}
-	.hero-meta {
-		padding-top: 1.4rem;
-		color: var(--lab-muted);
-	}
-	.hero-meta > span {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		font-size: 0.7rem;
-	}
-	.hero-meta i {
-		display: inline-block;
-		height: 6px;
-		width: 6px;
-		border-radius: 50%;
-		background: var(--lab-accent);
-	}
-	.hero-experiment {
-		position: relative;
-		min-height: 704px;
-		height: min(81svh, 880px);
-		isolation: isolate;
-	}
-	.hero-copy {
-		position: relative;
-		z-index: 2;
-		padding-top: clamp(3.5rem, 6vw, 6rem);
-		pointer-events: none;
-		width: 70%;
-	}
-	.hero-eyebrow {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		font: 0.62rem var(--font-mono);
-		letter-spacing: 0.07em;
-		margin-bottom: 1.6rem;
-	}
-	.cross {
-		font-size: 1.4rem;
-		line-height: 1;
-		color: var(--lab-accent);
-	}
-	h1 {
-		font-size: clamp(5rem, 10.8vw, 10.5rem);
-		font-weight: 780;
-		letter-spacing: -0.085em;
-		line-height: 0.86;
-		text-wrap: nowrap;
-	}
-	h1 > span:not(.sr-only) {
-		display: block;
-	}
-	.hero-accent {
-		color: var(--lab-accent);
-	}
-	.hero-period {
-		letter-spacing: -0.12em;
-	}
-	.hero-note {
-		margin-top: 2.7rem;
-	}
-	.hero-chinese {
-		font-size: clamp(1.4rem, 2.2vw, 2.1rem);
-		font-weight: 550;
-		line-height: 1.4;
-		letter-spacing: -0.04em;
-	}
-	.hero-description {
-		margin-top: 1rem;
-		font-size: 0.8rem;
-		color: var(--lab-muted);
-		line-height: 1.9;
-	}
-	.hero-cta {
-		pointer-events: auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 2rem;
-		margin-top: 1.6rem;
-		padding-bottom: 0.45rem;
-		font-size: 0.8rem;
-		border-bottom: 1px solid var(--lab-accent);
-	}
-	.hero-cta > span {
-		color: var(--lab-accent);
-		font-size: 1.4rem;
-		transition: transform 0.2s;
-	}
-	.hero-cta:hover > span {
-		transform: translate(4px, 4px);
-	}
-	.hero-scene {
-		position: absolute;
-		z-index: 1;
-		inset: 8% -1.5% 0 25%;
-	}
-	.hero-side-label {
-		position: absolute;
-		right: 0;
-		top: 28%;
-		writing-mode: vertical-rl;
-		font: 0.58rem var(--font-mono);
-		letter-spacing: 0.1em;
-		color: var(--lab-muted);
-		z-index: 3;
-	}
-	.hero-footer {
-		min-height: 65px;
-		border-top: 1px solid var(--lab-line);
-		color: var(--lab-muted);
-	}
-	.coordinate-cross {
-		margin-right: 0.6rem;
-		color: var(--lab-accent);
-	}
-	.hero-scroll {
-		display: flex;
-		align-items: center;
-		gap: 1.4rem;
-	}
-	.hero-scroll span {
-		font-size: 1.2rem;
-		color: var(--lab-text);
-	}
-	.discipline-strip {
-		display: flex;
-		align-items: center;
-		justify-content: space-around;
-		gap: 1rem;
-		overflow: hidden;
-		padding: 1.15rem 3.2%;
-		background: var(--lab-accent);
-		color: var(--lab-bg);
-		font-size: clamp(1.2rem, 2.7vw, 2.7rem);
-		font-weight: 650;
-		letter-spacing: -0.04em;
+	.wordmark {
+		font: 650 1.35rem var(--font-serif);
+		color: var(--foreground);
+		text-decoration: none;
 		white-space: nowrap;
 	}
-	.strip-star {
-		font-size: 1.1em;
-		font-weight: 400;
+	.wordmark > span[aria-hidden] {
+		color: var(--accent);
 	}
-	.lab-about {
-		padding: 7rem 3.2%;
-	}
-	.section-eyebrow {
+	.portfolio-top nav {
 		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		padding-bottom: 1.5rem;
-		border-bottom: 1px solid var(--lab-line);
-		font: 0.65rem var(--font-mono);
-		letter-spacing: 0.07em;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: clamp(0.5rem, 2.5vw, 1.25rem);
+		margin-inline-end: auto;
 	}
-	.section-eyebrow > span:last-child {
-		color: var(--lab-muted);
+	.portfolio-top nav a {
+		color: var(--foreground);
+		font-size: 0.875rem;
+		text-decoration: none;
 	}
-	.about-intro {
-		display: grid;
-		grid-template-columns: 1.4fr 1fr;
-		gap: 5rem;
-		padding: 4rem 0 5rem;
+	.portfolio-top nav a:hover {
+		text-decoration: underline;
 	}
-	.about-intro h2 {
-		font-size: clamp(2.4rem, 4.5vw, 5rem);
-		font-weight: 550;
-		letter-spacing: -0.06em;
-		line-height: 1.3;
+	.portfolio-top :global(.lab-os-link) {
+		border: 0;
+		padding-inline: 0;
 	}
-	.about-intro h2 > span {
-		color: var(--lab-muted);
+
+	.intro {
+		padding-block: clamp(2.6rem, 8vw, 5.75rem) clamp(2.1rem, 6vw, 4.15rem);
 	}
-	.about-copy {
-		max-width: 28rem;
-		padding-top: 0.6rem;
-	}
-	.about-copy > p {
-		color: var(--lab-muted);
-		font-size: 0.9rem;
-		line-height: 1.9;
-		margin-bottom: 1rem;
-	}
-	.about-copy > a {
-		display: inline-flex;
-		gap: 2rem;
-		padding-bottom: 0.4rem;
-		margin-top: 0.5rem;
+	.intro .eyebrow {
+		color: var(--accent);
 		font-size: 0.8rem;
-		border-bottom: 1px solid var(--lab-line);
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		margin: 0 0 0.65rem;
 	}
-	.about-copy > a > span {
-		color: var(--lab-accent);
+	h1 {
+		font: 540 clamp(2.8rem, 7.3vw, 5.15rem)/1.02 var(--font-serif);
+		letter-spacing: -0.055em;
+		margin: 0 0 0.85rem;
 	}
-	.capabilities {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		border-top: 1px solid var(--lab-line);
+	.specialty {
+		font-size: clamp(1rem, 2.6vw, 1.22rem);
+		font-weight: 650;
+		margin: 0 0 0.65rem;
 	}
-	.capability {
-		padding: 2rem 2rem 0;
-		border-left: 1px solid var(--lab-line);
-	}
-	.capability:first-child {
-		padding-left: 0;
-		border-left: 0;
-	}
-	.capability:last-child {
-		padding-right: 0;
-	}
-	.capability-index {
-		display: flex;
-		justify-content: space-between;
-		font: 0.7rem var(--font-mono);
-		color: var(--lab-muted);
-	}
-	.capability-index > span:last-child {
-		color: var(--lab-accent);
-	}
-	.capability-name {
-		font: 0.65rem var(--font-mono);
-		color: var(--lab-accent);
-		margin: 2.2rem 0 1rem;
-		letter-spacing: 0.08em;
-	}
-	.capability h3 {
-		font-size: 1.45rem;
-		font-weight: 500;
-		letter-spacing: -0.04em;
-	}
-	.capability-text {
-		font-size: 0.83rem;
-		line-height: 1.9;
-		color: var(--lab-muted);
-		margin-top: 1rem;
-		max-width: 24rem;
-	}
-	.capability-tools {
-		font: 0.6rem var(--font-mono);
-		margin-top: 2rem;
-		padding-bottom: 0.5rem;
-		color: var(--lab-muted);
-	}
-	.lab-contact {
-		background: var(--lab-accent);
-		color: var(--lab-bg);
-		padding: 2rem 3.2% 3rem;
-	}
-	.contact-topline {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		font: 0.65rem var(--font-mono);
-		letter-spacing: 0.05em;
-	}
-	.lab-contact h2 {
-		color: inherit;
-		font-size: clamp(5rem, 12vw, 13rem);
-		line-height: 0.87;
-		letter-spacing: -0.085em;
-		font-weight: 750;
-		padding: 4.5rem 0;
-	}
-	.lab-contact h2 > span {
-		display: inline-block;
-		transform: rotate(10deg);
-	}
-	.contact-bottom {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 2rem;
-	}
-	.contact-bottom > p {
-		font-size: 0.85rem;
+	.intro-copy {
+		max-width: 37rem;
 		line-height: 1.8;
+		margin: 0;
+		color: var(--muted-foreground);
 	}
-	.contact-email {
+	.intro-links,
+	.project-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.intro-links {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 1.15rem;
+		margin-top: 0.75rem;
+	}
+	.intro-links a,
+	.section-heading a,
+	.actions a,
+	.portfolio-footer a,
+	.portfolio-footer button {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 44px;
+		gap: 0.25rem;
+		font-size: 0.9rem;
+	}
+	.section-heading {
 		display: flex;
 		align-items: center;
-		gap: 3rem;
-		border-bottom: 1px solid currentColor;
-		padding-bottom: 0.5rem;
-		font-size: clamp(1.1rem, 2.3vw, 2.5rem);
-		letter-spacing: -0.04em;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-bottom: 0.35rem;
 	}
-	.contact-email > span {
-		transition: transform 0.2s;
+	.section-heading h2 {
+		margin: 0;
+		font-size: 1.45rem;
 	}
-	.contact-email:hover > span {
-		transform: translate(4px, -4px);
+	.project-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 1.4rem;
+		align-items: baseline;
+		border-top: 1px solid var(--border);
+		padding-block: 1.2rem 0.75rem;
 	}
-	.lab-footer {
+	.project-area {
+		font-size: 0.8rem;
+		color: var(--muted-foreground);
+		margin: 0 0 0.3rem;
+	}
+	.project-row h3 {
+		font: 600 1.36rem var(--font-serif);
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.project-row h3 a {
+		color: var(--foreground);
+		text-decoration: none;
+	}
+	.project-row h3 a:hover {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+	.project-description p {
+		margin: 0;
+		color: var(--muted-foreground);
+		line-height: 1.7;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 1rem;
+	}
+	.portfolio-footer {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 2rem;
-		padding: 3rem 3.2%;
+		gap: 0.25rem 1rem;
+		margin-top: 2.75rem;
+		border-top: 1px solid var(--border);
+		padding-block: 0.65rem;
+		color: var(--muted-foreground);
+		font-size: 0.8rem;
 	}
-	.footer-signature {
-		font-size: 3rem;
-		font-weight: 750;
-		letter-spacing: -0.09em;
+	.portfolio-footer p {
+		margin: 0;
 	}
-	.footer-signature > span {
-		font-size: 1rem;
-		vertical-align: top;
-		color: var(--lab-accent);
-		padding-left: 0.2rem;
-	}
-	.footer-links {
+	.portfolio-footer div {
 		display: flex;
-		gap: 2rem;
-		font: 0.7rem var(--font-mono);
+		gap: 1rem;
 	}
-	.lab-footer > p {
-		font: 0.6rem/1.9 var(--font-mono);
+	.portfolio-footer button {
+		color: var(--link-color);
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		text-decoration: underline;
 	}
-	.lab-footer > p > span {
-		color: var(--lab-muted);
-	}
-	.back-top {
-		padding: 0.8rem 1rem;
-		border: 1px solid var(--lab-line);
-		font-size: 1.25rem;
-	}
-	@media (min-width: 1600px) {
-		.hero-experiment {
-			min-height: 800px;
+	@media (max-width: 40rem) {
+		.project-row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.45rem;
 		}
 	}
-	@media (max-width: 1000px) {
-		.hero-experiment {
-			min-height: 720px;
+	@media (max-width: 22rem) {
+		.portfolio-top {
+			gap: 0.65rem;
 		}
-		.hero-scene {
-			left: 20%;
-			top: 15%;
+		.portfolio-top nav {
+			column-gap: 0.45rem;
 		}
-		.hero-copy {
-			width: 85%;
-		}
-		.hero-description {
-			max-width: 270px;
-		}
-		.hero-description br {
-			display: none;
-		}
-		.about-intro {
-			gap: 2rem;
-		}
-		.capability {
-			padding-left: 1.25rem;
-			padding-right: 1.25rem;
-		}
-		.capability h3 {
-			font-size: 1.15rem;
-		}
-		.hero-footer > p:last-child {
-			display: none;
-		}
-	}
-	@media (max-width: 680px) {
-		.lab-header {
-			min-height: 80px;
-			margin: 0 5%;
-			gap: 1rem;
-		}
-		.brand-mark {
-			font-size: 2.6rem;
-		}
-		.brand-name {
-			display: none;
-		}
-		.lab-nav {
-			gap: 1.1rem;
-		}
-		.lab-nav a {
+		.portfolio-top :global(.lab-os-link) {
 			font-size: 0.75rem;
-		}
-		.lab-nav a > span {
-			display: none;
-		}
-
-		.lab-hero {
-			padding: 0 5%;
-		}
-		.hero-meta {
-			padding-top: 1rem;
-			font-size: 0.48rem;
-		}
-		.hero-meta > p {
-			max-width: 145px;
-		}
-		.hero-meta > span {
-			font-size: 0.57rem;
-			white-space: nowrap;
-		}
-		.hero-experiment {
-			height: auto;
-			min-height: 0;
-			padding-bottom: 0;
-		}
-		.hero-copy {
-			width: 100%;
-			padding-top: 2.5rem;
-		}
-		.hero-eyebrow {
-			font-size: 0.48rem;
-			margin-bottom: 1.25rem;
-			gap: 0.5rem;
-		}
-		h1 {
-			font-size: clamp(4.5rem, 16.5vw, 7rem);
-			letter-spacing: -0.08em;
-		}
-		.hero-note {
-			margin-top: 1.5rem;
-			display: grid;
-			grid-template-columns: 1fr 1.15fr;
-			gap: 0.7rem 1rem;
-		}
-		.hero-chinese {
-			font-size: 1.2rem;
-		}
-		.hero-description {
-			margin: 0;
-			font-size: 0.68rem;
-			line-height: 1.8;
-		}
-		.hero-cta {
-			justify-self: start;
-			margin-top: 0.5rem;
-			font-size: 0.7rem;
-			gap: 1rem;
-		}
-		.hero-scene {
-			position: relative;
-			inset: auto;
-			width: calc(100% + 10vw);
-			margin-left: -5vw;
-			height: 600px;
-			margin-top: -1rem;
-		}
-		.hero-side-label {
-			display: none;
-		}
-		.hero-footer {
-			min-height: 56px;
-			font-size: 0.48rem;
-		}
-		.hero-scroll {
-			gap: 0.75rem;
-		}
-		.discipline-strip {
-			padding: 1rem 5%;
-			gap: 1.5rem;
-			font-size: 1.2rem;
-			justify-content: flex-start;
-		}
-		.discipline-strip > span:nth-child(n + 6) {
-			display: none;
-		}
-		.lab-about {
-			padding: 4rem 5%;
-		}
-		.section-eyebrow {
-			font-size: 0.5rem;
-		}
-		.about-intro {
-			grid-template-columns: 1fr;
-			padding: 2.5rem 0;
-			gap: 1.5rem;
-		}
-		.about-intro h2 {
-			font-size: 2.3rem;
-		}
-		.about-copy > p {
-			font-size: 0.8rem;
-		}
-		.capabilities {
-			grid-template-columns: 1fr;
-		}
-		.capability,
-		.capability:first-child,
-		.capability:last-child {
-			border-left: 0;
-			padding: 1.5rem 0;
-			border-bottom: 1px solid var(--lab-line);
-		}
-		.capability-name {
-			margin: 1rem 0 0.7rem;
-		}
-		.capability h3 {
-			font-size: 1.3rem;
-		}
-		.capability-text {
-			font-size: 0.8rem;
-			max-width: 100%;
-		}
-		.capability-tools {
-			margin-top: 1rem;
-		}
-		.lab-contact {
-			padding: 1.5rem 5% 2rem;
-		}
-		.contact-topline {
-			font-size: 0.48rem;
-		}
-		.lab-contact h2 {
-			padding: 3rem 0;
-			font-size: clamp(4rem, 15vw, 7rem);
-		}
-		.contact-bottom {
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 1.5rem;
-		}
-		.contact-bottom > p {
-			font-size: 0.8rem;
-		}
-		.contact-email {
-			width: 100%;
-			gap: 1rem;
-			justify-content: space-between;
-			font-size: clamp(1rem, 4.5vw, 1.5rem);
-		}
-		.lab-footer {
-			padding: 2rem 5%;
-			gap: 1.5rem;
-		}
-		.footer-signature {
-			font-size: 2.5rem;
-		}
-		.footer-links {
-			gap: 1.1rem;
-			font-size: 0.6rem;
-		}
-		.lab-footer > p {
-			order: 4;
-			width: 75%;
-		}
-		.back-top {
-			order: 5;
-			margin-left: auto;
 		}
 	}
 </style>

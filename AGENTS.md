@@ -31,7 +31,7 @@ Astro 7 static personal showcase (`personal-showcase`)，Node ≥ 22.23.4，中�
 
 ## Adding content
 
-- **新作品**：在 `src/content/projects/` 新建 `.mdx`。正文用 `## 项目背景 / ## 技术方案 / ## 成果与数据` 三节（首页展开面板直接复用正文，改标题请同步 `src/pages/index.astro`）；`role:` 写本人职责，缺省时卡片与面板显示「待补充」。`category: 'personal'` 排前面、`'labwork'`（默认）靠后；`featured: true` 进首页精选（最多渲染 4 张，其余聚合数据：技能雷达 / 标签云 / 时间线 / 数据概览**只看 `category: 'personal'`**，会自动更新，不要手维护）。
+- **新作品**：在 `src/content/projects/` 新建 `.mdx`，正文说明背景、职责、实现和验证边界。完整列表在 `/projects/`，首页只保留 `src/pages/index.astro` 里手选的三个入口，不维护第二份项目正文。课程长文以 HUAT Labwork 为准。
 - **新博客**：`src/content/blog/` 新建 `.mdx`，必填 `title/description/date/tags`；RSS feed 自动同步（按日期倒序，仅含 `date` 已设置的文章）。
 
 ## Deployment
