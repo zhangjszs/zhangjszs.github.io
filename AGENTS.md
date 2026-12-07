@@ -31,7 +31,7 @@ Astro 7 static personal showcase (`personal-showcase`)，Node ≥ 22.23.4，中�
 
 ## Adding content
 
-- **新作品**：在 `src/content/projects/` 新建 `.mdx`，正文说明背景、职责、实现和验证边界。完整列表在 `/projects/`，首页只保留 `src/pages/index.astro` 里手选的三个入口，不维护第二份项目正文。课程长文以 HUAT Labwork 为准。
+- **新作品**：在 `src/content/projects/` 新建 `.mdx`，正文说明背景、职责、实现和验证边界。完整列表在 `/projects/`，首页只在 `src/pages/index.astro` 的短文里链接少量代表作，不维护第二份项目正文。课程长文以 HUAT Labwork 为准。
 - **新博客**：`src/content/blog/` 新建 `.mdx`，必填 `title/description/date/tags`；RSS feed 自动同步（按日期倒序，仅含 `date` 已设置的文章）。
 
 ## Deployment

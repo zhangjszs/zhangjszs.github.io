@@ -7,7 +7,11 @@ assert.deepEqual(
 	Array.from(html.matchAll(heading), ([, name]) => name.trim()),
 	['Kerwin Zhang']
 );
-assert.equal((html.match(/\bdata-selected-project(?=[\s=>])/g) ?? []).length, 3);
+assert.match(html, /data-pagefind-body/);
+assert.match(html, /id="works"/);
+assert.doesNotMatch(html, /data-selected-project|class="[^"]*project-list/);
+assert.match(html, /data-search-open/);
+assert.match(html, /rel="canonical"/);
 assert.match(html, /id="contact"/);
 assert.match(html, /href="mailto:[^"]+"/);
 assert.match(html, /https:\/\/github\.com\/zhangjszs"/);
@@ -16,6 +20,7 @@ for (const href of [
 	'/blog/',
 	'/about/',
 	'/resume/',
+	'/rss.xml',
 	'/projects/ros2-lts-final/',
 	'/projects/physvis/',
 	'https://huat-kerwin-labwork.pages.dev/projects/',
@@ -24,4 +29,4 @@ for (const href of [
 	assert.ok(html.includes(`href="${href}"`), `missing homepage destination: ${href}`);
 }
 assert.doesNotMatch(html, /<canvas\b|SEE THE|data-perception-scene|\.bin["']/i);
-console.log('Homepage contract: name, contact, three featured projects, navigation and no 3D scene verified.');
+console.log('Homepage contract: name, prose links, contacts, search, canonical, RSS and no 3D scene verified.');
