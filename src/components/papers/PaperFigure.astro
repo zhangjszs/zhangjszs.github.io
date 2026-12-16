@@ -1,0 +1,43 @@
+---
+import { withBase } from '../../utils/paths';
+
+interface Props {
+	number: number;
+	file: string;
+	alt: string;
+	caption: string;
+	width: number;
+	height: number;
+}
+
+const { number, file, alt, caption, width, height } = Astro.props;
+const src = withBase('/assets/blog/ros1-performance/' + file);
+---
+
+<figure class="paper-figure" id={'fig-' + number}>
+	<a class="paper-figure-image" href={src} aria-label={'查看图 ' + number + ' 的原尺寸图'}>
+		<img {src} {alt} {width} {height} loading="lazy" decoding="async" />
+	</a>
+	<figcaption><b lang="en">Fig. {number}.</b> {caption}</figcaption>
+</figure>
+
+<style>
+	.paper-figure {
+		margin: 1.4rem 0 1.8rem;
+		scroll-margin-top: 1.2rem;
+	}
+	.paper-figure-image {
+		display: block;
+	}
+	.paper-figure .paper-figure-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0 auto;
+	}
+	figcaption {
+		margin-top: 0.6rem;
+		font-size: 0.85rem;
+		color: var(--muted-foreground);
+	}
+</style>

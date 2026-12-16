@@ -1,0 +1,46 @@
+---
+import { SITE_AUTHOR } from '../../data/site';
+
+interface Props {
+	number: number;
+	summary: string;
+	keywords: string[];
+}
+
+const { number, summary, keywords } = Astro.props;
+---
+
+<section class="paper-head" aria-label="论文摘要与关键词">
+	<p class="series-label">ROS 1 性能优化 · 第 {number} 篇 / 6</p>
+	<p class="paper-byline">{SITE_AUTHOR}</p>
+	<p><strong lang="en">Abstract.</strong> {summary}</p>
+	<p><strong lang="en">Index Terms.</strong> <span lang="en">{keywords.join(', ')}.</span></p>
+</section>
+
+<style>
+	.paper-head {
+		padding-block: 0.8rem 1.1rem;
+		border-block: 1px solid var(--border);
+	}
+	.paper-head p + p {
+		margin-block-start: 0.52rem;
+	}
+	.paper-head strong {
+		font-style: italic;
+	}
+	.series-label {
+		color: var(--muted-foreground);
+		font-size: 0.85rem;
+	}
+	.paper-byline {
+		font-weight: 600;
+	}
+	:global(.paper-table-caption) {
+		margin-block: 1.35rem 0.55rem;
+		font-size: 0.85rem;
+		text-align: center;
+	}
+	:global(.paper-table-caption + table) {
+		margin-block-start: 0;
+	}
+</style>

@@ -123,3 +123,37 @@ for (const [id, [code, localImages, imageNotes, formulas]] of Object.entries(csd
 	assert.doesNotMatch(raw, /<(?:script|style|iframe|object|embed|form)\b|<(?:img|a)\b[^>]*\son\w+=/i, slug);
 }
 console.log('CSDN archive paths, original links, code blocks, local images and formulas verified.');
+
+const papers = {
+	'01-clustering': { figures: 6, references: 4 },
+	'02-latency': { figures: 2, references: 1 },
+	'03-pose-sync': { figures: 2, references: 3 },
+	'04-validation': { figures: 3, references: 3 },
+	'05-scheduling': { figures: 2, references: 4 },
+	'06-delivery': { figures: 3, references: 2 },
+};
+for (const [part, { figures, references }] of Object.entries(papers)) {
+	const slug = 'ros1-performance-' + part;
+	const path = '/blog/' + slug + '/';
+	const page = read(path.slice(1) + 'index.html');
+	assert.ok(blogIndex.includes('href="' + path + '"'), slug);
+	assert.ok(feed.includes(path), slug);
+	assert.match(page, />Abstract\.<\/strong>/, slug);
+	assert.match(page, />Index Terms\.<\/strong>/, slug);
+	assert.match(page, /aria-label="ROS 1 性能优化系列"/, slug);
+	const expectedFigures = Array.from({ length: figures }, (_, i) => String(i + 1));
+	const expectedReferences = Array.from({ length: references }, (_, i) => String(i + 1));
+	const outlines = (kind) => [...page.matchAll(new RegExp('id="' + kind + '-(\\d+)"', 'g'))].map((m) => m[1]);
+	const inText = (kind) => [
+		...new Set([...page.matchAll(new RegExp('href="#' + kind + '-(\\d+)"', 'g'))].map((m) => m[1])),
+	];
+	assert.deepEqual(outlines('fig'), expectedFigures, slug);
+	assert.deepEqual(inText('fig'), expectedFigures, slug);
+	assert.deepEqual(outlines('ref'), expectedReferences, slug);
+	assert.deepEqual(inText('ref'), expectedReferences, slug);
+	assert.equal([...page.matchAll(/<figcaption\b/g)].length, figures, slug);
+	for (const [, imagePath] of page.matchAll(/<img\b[^>]*src="(\/assets\/blog\/ros1-performance\/[^"]+)"/g)) {
+		assert.ok(readFileSync(new URL(imagePath.slice(1), dist)).length, imagePath);
+	}
+}
+console.log('Six ROS 1 papers: archive/RSS entries, abstract, index terms, figures and citations verified.');

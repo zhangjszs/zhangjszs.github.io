@@ -1,0 +1,44 @@
+---
+interface Reference {
+	text: string;
+	url?: string;
+}
+
+interface Props {
+	items: Reference[];
+}
+
+const { items } = Astro.props;
+---
+
+<section aria-labelledby="paper-references">
+	<h2 id="paper-references">参考文献</h2>
+	<ol class="paper-refs">
+		{
+			items.map(({ text, url }, index) => (
+				<li id={'ref-' + (index + 1)}>
+					<span class="reference-number" aria-hidden="true">
+						[{index + 1}]
+					</span>
+					<span>{url ? <a href={url}>{text}</a> : text}</span>
+				</li>
+			))
+		}
+	</ol>
+</section>
+
+<style>
+	ol.paper-refs {
+		padding: 0;
+	}
+	ol.paper-refs li {
+		list-style: none;
+		display: grid;
+		grid-template-columns: 2.1rem 1fr;
+		scroll-margin-top: 1.2rem;
+	}
+	.reference-number {
+		font-variant-numeric: tabular-nums;
+		color: var(--muted-foreground);
+	}
+</style>

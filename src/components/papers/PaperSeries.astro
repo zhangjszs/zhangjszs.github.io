@@ -1,0 +1,46 @@
+---
+import { withBase } from '../../utils/paths';
+
+interface Props {
+	number: number;
+}
+
+const { number } = Astro.props;
+const papers = [
+	['ros1-performance-01-clustering', '保持聚类语义的点云加速'],
+	['ros1-performance-02-latency', '端到端测时与周期调度'],
+	['ros1-performance-03-pose-sync', '位姿历史与因果匹配'],
+	['ros1-performance-04-validation', '路径验证与控制提交'],
+	['ros1-performance-05-scheduling', '原生计算与混合调度'],
+	['ros1-performance-06-delivery', '共享内存与持久化代价'],
+] as const;
+---
+
+<nav class="paper-nav" aria-label="ROS 1 性能优化系列" data-pagefind-ignore>
+	<strong>系列目录</strong>
+	<ol>
+		{
+			papers.map(([slug, title], index) => (
+				<li>
+					{index + 1 === number ? (
+						<span aria-current="page">{title}</span>
+					) : (
+						<a href={withBase('/blog/' + slug + '/')}>{title}</a>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<style>
+	.paper-nav {
+		border-top: 1px solid var(--border);
+		padding-top: 1.2rem;
+		margin-top: 2rem;
+	}
+	.paper-nav [aria-current='page'] {
+		color: var(--accent-dark);
+		font-weight: 650;
+	}
+</style>
