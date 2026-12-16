@@ -27,6 +27,9 @@ for (const file of files) {
 }
 assert.match(read('projects/index.html'), /https:\/\/huat-kerwin-labwork\.pages\.dev\/projects\//);
 assert.match(read('projects/ros2-lts-final/index.html'), /车队官网与教程/);
+assert.ok(
+	read('projects/ros2-lts-final/index.html').includes('https://zhangjszs.github.io/kerwin-lab-os/?open=perception')
+);
 assert.match(read('projects/maze-solver/index.html'), /查看本站的历史记录/);
 assert.doesNotMatch(read('about/index.html'), /ghchart|待补充/);
 assert.match(read('resume/index.html'), /data-lang-btn="en"/);
