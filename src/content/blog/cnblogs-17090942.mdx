@@ -13,3 +13,372 @@ original:
 旧程序通过菜单管理图书记录，启动时读取 `bookInfo.txt`，以链表维护记录，按 ISBN 或作者查找。这个存档适合回看早期的数据结构和文件 I/O 实践，不当作现在可交付的图书管理系统。
 
 当时的代码用到了 Windows 的 `pause` 和 `cls`。重新运行时应先在隔离目录测试文件缺失、空数据和重复 ISBN，并移除依赖特定终端的清屏及暂停。本次归档没有执行历史源码。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。
+
+### 原文代码 1
+
+```cpp
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+typedef long long ll;
+struct Node* list = NULL;//使用全局链表
+void makeMenu()//菜单界面
+{
+    printf("----------------------------------------------------------------\n");
+    printf("\t图书管理系统1.0\n");
+    printf("\t0.退出程序\n");
+    printf("\t1.查询图书信息\n");
+    printf("\t2.查询作者信息\n");
+    printf("\t3.添加图书信息\n");
+    printf("\t4.修改图书信息\n");
+    printf("\t5.删除图书信息\n");
+    printf("\t6.排序和浏览书籍\n");
+    printf("\t7.借阅图书\n");
+    printf("\t8.归还图书\n");
+    printf("----------------------------------------------------------------\n");
+    printf("\t请输入数字（0~8）\n");
+}
+//图书的设定
+struct BookInfo
+{
+    char BookName[30];
+    char WriterName[30];
+    char ISBN[20];//使用新版 无需检验加权数
+    int BookNum;//图书数量
+    int year,month,day;//出版时间
+    double BookPrice;//价格
+    char Publisher[30];//出版社名称
+    int PublisherCode[10];//出版社代码
+};
+//数据的设定1
+struct Node
+{
+    struct BookInfo data;
+    struct Node* next;
+};
+struct Node* createHead()
+{
+    struct Node* headNode =(struct Node*)malloc(sizeof(struct Node));//动态内存申请
+    headNode->next = NULL;
+    return headNode;
+};
+//创建节点 为插入做准备1
+struct Node* createNode(struct BookInfo data)
+{
+    struct Node* newNode=(struct Node*)malloc(sizeof( struct Node));
+    newNode->data = data;
+    newNode->next = NULL;
+    return newNode;
+}
+//打印链表1
+void printfList(struct Node* headNode)
+{
+    struct Node* pMove = headNode->next;\
+    printf("图书名\t作者\t图书数量\t出版时间\t出版社\t价格\tISBN\t\n");
+    while(pMove != NULL)
+    {
+        printf("%s\t%s\t%d\t%d-%d-%d\t%s\t%.1lf\t%s\n",pMove->data.BookName,pMove->data.WriterName,pMove->data.BookNum,pMove->data.year,
+        pMove->data.month,pMove->data.day,pMove->data.Publisher,pMove->data.BookPrice,pMove->data.ISBN);
+        pMove = pMove->next;
+    }
+}
+//插入数据 使用表头法插入1
+void insertNodeBYHead(struct Node* headNode , struct BookInfo data)
+{
+    struct Node* newNode = createNode(data);
+    newNode->next = headNode->next;
+    headNode->next = newNode;
+}
+//插入数据 使用表尾法1
+void insertNodeBYTail(struct Node* headNode , struct BookInfo data)
+{
+    struct Node* pMove = headNode;
+    while(pMove != NULL)
+    {
+        pMove = pMove->next;
+    }
+    struct Node* newNode = createNode(data);
+    pMove->next = newNode;
+}
+//指定位置删除，通过书籍名字删除1
+void deleteNodeBYBookName(struct Node* headNode , char *BookName)
+{
+    struct Node* posLeftNode = NULL;
+    struct Node* posNode = headNode->next;
+    while(posNode!=NULL && strcmp(posNode->data.BookName,BookName))//比较书籍名称
+    {
+        posLeftNode = posNode;
+        posNode = posLeftNode->next;
+    }
+//讨论查找结果
+    if(posNode == NULL)
+    return ;
+    else
+    {
+        printf("删除成功！\n");
+        posLeftNode->next = posNode->next;
+        free(posNode);
+        posNode=NULL;
+    }
+}
+//用ISDN查找1
+struct Node* searchByISDN(struct Node* headNode,char* ISDN)
+{
+    struct Node* posNode = headNode->next;
+    while(posNode != NULL && strcmp(posNode->data.ISBN,ISDN))
+    {
+        posNode = posNode->next;
+    }
+    return posNode;
+}
+//书名查找1
+struct Node* searchByBookName(struct Node* headNode,char* BookName)
+{
+    struct Node* posNode = headNode->next;
+    while(posNode != NULL && strcmp(posNode->data.BookName,BookName))
+    {
+        posNode = posNode->next;
+    }
+    return posNode;
+}
+//书籍排序按照书价格(冒泡排序小到大)1
+void bubbleSortList(struct Node* headNode)
+{
+    for(struct Node* p = headNode->next;p != NULL;p = p->next)
+    {
+        for(struct Node* q = headNode->next; q->next != NULL; q = q->next)
+        {
+            if(q->data.BookPrice>q->next->data.BookPrice)
+            {
+               struct BookInfo tempData = q->data;
+                q->data = q->next->data;
+                q->next->data = tempData;
+
+            }
+        }
+    }
+}
+//通过作者寻找
+void searchByWriterName(struct Node* headNode,char* writerName)
+{
+
+    struct Node* posNode = headNode->next;
+    while(posNode != NULL )
+    {
+        posNode = posNode->next;
+        if(strcmp(posNode->data.WriterName,writerName))
+        printf("图书名\t作者\t图书数量\t出版时间\t出版社\t价格\tISBN\t\n");
+        printf("%s\t%s\t%d\t%d-%d-%d\t%s\t%.1lf\t%s\n",posNode->data.BookName,posNode->data.WriterName,posNode->data.BookNum,posNode->data.year,
+        posNode->data.month,posNode->data.day,posNode->data.Publisher,posNode->data.BookPrice,posNode->data.ISBN);
+    }
+}
+//文件操作
+//写入文件
+void saveInfoFile(const char* fileName,struct Node* headNode)
+{
+    FILE *fp = fopen(fileName,"w+");
+    struct Node* pMove = headNode->next;
+    while(pMove != NULL)
+    {
+        fprintf(fp,"%s\t%s\t%d\t%d-%d-%d\t%s\t%.1lf\t%s\n",pMove->data.BookName,pMove->data.WriterName,pMove->data.BookNum,pMove->data.year,
+        pMove->data.month,pMove->data.day,pMove->data.Publisher,pMove->data.BookPrice,pMove->data.ISBN);
+        pMove = pMove->next;
+    }
+    fclose(fp);
+}
+//文件读操作
+void  readInfoFile(const char* fileName,struct Node* headNode)
+{
+    FILE *fp = fopen(fileName,"r");
+    if(fp == NULL)//文件不纯在就创建文件
+    {
+        fp = fopen(fileName,"w+");
+    }
+    struct BookInfo tempData;
+    /*while(fscanf(fp,"%s\t%s\t%d\t%d-%d-%d\t%s\t%lf\t%s\n",tempData.BookName,tempData.WriterName,&tempData.BookNum,&tempData.year,tempData.month,
+    &tempData.day,tempData.Publisher,&tempData.BookPrice,tempData.ISBN) != EOF)*/
+    while
+    (
+        (fscanf(fp,"%s\t%s\t%d\t",tempData.BookName,tempData.WriterName,&tempData.BookNum) != EOF) &&
+        (fscanf(fp,"%d-%d-%d\t",&tempData.year,&tempData.month,&tempData.day) != EOF )&&
+        (fscanf(fp,"%s\t%lf\t%s\n\t",tempData.Publisher,&tempData.BookPrice,tempData.ISBN) != EOF )
+
+    )
+    {
+        insertNodeBYHead(list,tempData);
+    }
+    fclose(fp);
+}
+//进行用户交互
+void keyDown()
+{
+    int userKey = 0;
+    int choose = 0;
+    struct BookInfo tempBook;//临时变量存储书籍信息
+    struct Node* result = NULL;
+    scanf("%d",&userKey);
+    switch(userKey)
+    {
+        case 0:
+        saveInfoFile("bookInfo.txt",list);
+        printf("【退出程序】\n");
+        printf("【退出成功！】\n");
+        system("pause");
+        exit(0);
+        break;
+        case 1:
+        printf("【查询图书信息】\n");
+        printf("请输入书籍的ISBN码");
+        scanf("%s",&tempBook.ISBN);
+        result = searchByISDN(list,tempBook.ISBN);
+        if(result == NULL)
+        printf("未找到相关信息");
+        else
+        {
+            printf("图书名\t作者\t图书数量\t出版时间\t出版社\t价格\tISBN\t\n");
+            printf("%s\t%s\t%d\t%d-%d-%d\t%s\t%.1lf\t%s\n",result->data.BookName,result->data.WriterName,result->data.BookNum,result->data.year,
+        result->data.month,result->data.day,result->data.Publisher,result->data.BookPrice,result->data.ISBN);
+
+        }
+        break;
+        case 2:
+        printf("【查询作者信息】\n");
+        printf("输入作者名字\n");
+        scanf("%s",&tempBook.WriterName);
+        searchByWriterName(list,tempBook.WriterName);
+        printf("查找完毕");
+        break;
+        case 3:
+        printf("【添加图书信息】\n");
+        printf("输入图书的:\n图书名\t作者\t图书数量\t出版时间\t出版社\t价格\tISBN\t\n");
+        scanf("%s %s %d %d-%d-%d %s %lf %s",&tempBook.BookName,&tempBook.WriterName,&tempBook.BookNum,&tempBook.year,&tempBook.month,&tempBook.day,
+        &tempBook.Publisher,&tempBook.BookPrice,&tempBook.ISBN);
+        insertNodeBYHead(list,tempBook);
+        saveInfoFile("bookInfo.txt",list);
+        break;
+        case 4:
+        printf("【修改图书信息】\n");
+        printf("请输入要修改书籍的ISDN码\n");
+        scanf("%s",&tempBook.ISBN);
+        result = searchByISDN(list,tempBook.ISBN);
+        printf("请选择要修改的内容\n");
+        printf("1.图书名\t2.作者\t3.图书数量\t4.出版时间\t5.出版社\t6.价格\t7.ISBN\t\n");
+        scanf("%d",&choose);
+        switch (choose)
+        {
+            case 1:
+            printf("输入修改后的信息\n");
+            scanf("%s",&tempBook.BookName);
+            strcpy(result->data.BookName,tempBook.BookName);
+            break;
+            case 2:
+            printf("输入修改后的信息\n");
+            scanf("%s",&tempBook.WriterName);
+            strcpy(result->data.WriterName,tempBook.WriterName);
+            break;
+            case 3:
+            printf("输入修改后的信息\n");
+            scanf("%d",&tempBook.BookNum);
+            result->data.BookNum = tempBook.BookNum;
+            break;
+            case 4:
+            printf("输入修改后的信息\n");
+            scanf("%d-%d-%d",&tempBook.year,&tempBook.month,&tempBook.day);
+            result->data.year = tempBook.year;
+            result->data.month = tempBook.month;
+            result->data.day = tempBook.day;
+            break;
+            case 5:
+            printf("输入修改后的信息\n");
+            scanf("%s",&tempBook.Publisher);
+            strcpy(result->data.Publisher,tempBook.Publisher);
+            break;
+            case 6:
+            printf("输入修改后的信息\n");
+            scanf("%d",&tempBook.BookPrice);
+            result->data.BookPrice = tempBook.BookPrice;
+            break;
+            case 7:
+            printf("输入修改后的信息\n");
+            scanf("%s",&tempBook.ISBN);
+            strcpy(result->data.ISBN,tempBook.ISBN);
+            break;
+        }
+        break;
+        case 5:
+        printf("【删除图书信息】\n");
+        printf("请输入书名");
+        scanf("%s",&tempBook.BookName);
+        deleteNodeBYBookName(list,tempBook.BookName);
+        saveInfoFile("bookInfo.txt",list);
+        break;
+        case 6:
+        printf("【排序和浏览图书】\n");
+        bubbleSortList(list);
+        printfList(list);
+        break;
+        case 7:
+        printf("【借阅图书】\n");
+        printf("请输入借阅书籍的名称\n");
+        scanf("%s",&tempBook.BookName);
+        result = searchByBookName(list,tempBook.BookName);
+        if (result == NULL)
+        {
+            printf("没有相关书籍，无法借阅！\n");
+        }
+        else
+        {
+            if(result->data.BookNum>=1)
+            {
+                 result->data.BookNum--;
+                 printf("借阅成功\n");
+            }
+            else
+            {
+                printf("书籍已被借完，无法借阅\n");
+            }
+
+        }
+        break;
+        case 8:
+        printf("【归还图书】\n");
+        printf("请输入归还书籍的名称\n");
+        scanf("%s",&tempBook.BookName);
+        result = searchByBookName(list,tempBook.BookName);
+        if (result == NULL)
+        {
+            printf("没有相关书籍，来源非法！\n");
+        }
+        else
+        {
+            result->data.BookNum++;
+            printf("书籍归还成功\n");
+        }
+        break;
+        default:
+        printf("\terror!\n");
+        printf("\t请输入数字（0~8）\n");
+        break;
+
+    }
+}
+int main()
+{
+    list = createHead();
+    readInfoFile("bookInfo.txt",list);//读入数据
+    while(1)
+    {
+     makeMenu();
+    keyDown();
+    system("pause");
+    system("cls");
+    }
+    system("pause");
+    return 0;
+}
+```

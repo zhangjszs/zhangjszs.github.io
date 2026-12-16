@@ -43,6 +43,35 @@ const feed = read('rss.xml');
 const archived = notes.filter((slug) => slug.startsWith('cnblogs-'));
 assert.ok(archived.length >= 26, '2023 archive should retain its 26 verified posts');
 assert.match(blogIndex, /旧文归档/);
+// Original code and image counts by source post ID; do not silently trim an imported archive.
+const expectedArchiveElements = {
+	17068195: [1, 0],
+	17069396: [1, 0],
+	17070928: [1, 0],
+	17090942: [1, 0],
+	17091116: [2, 3],
+	17100106: [0, 2],
+	17114957: [1, 0],
+	17124501: [0, 0],
+	17136194: [1, 0],
+	17231900: [16, 0],
+	17399026: [16, 0],
+	17529866: [0, 0],
+	17530067: [9, 0],
+	17533316: [11, 0],
+	17536131: [16, 0],
+	17537967: [7, 0],
+	17541445: [3, 0],
+	17542490: [2, 0],
+	17546046: [8, 0],
+	17549003: [5, 0],
+	17555123: [2, 1],
+	17561345: [0, 0],
+	17566714: [3, 0],
+	17569872: [2, 0],
+	17624340: [0, 0],
+	17646537: [2, 1],
+};
 for (const slug of archived) {
 	const id = slug.slice('cnblogs-'.length);
 	const page = read(`blog/${slug}/index.html`);
@@ -50,6 +79,16 @@ for (const slug of archived) {
 	assert.ok(feed.includes(`/blog/${slug}/`), slug);
 	assert.match(page, /<time datetime="2023-\d{2}-\d{2}"/, slug);
 	assert.ok(page.includes(`href="https://www.cnblogs.com/jszs0013/p/${id}.html"`), slug);
+	const expected = expectedArchiveElements[id];
+	if (expected) {
+		const original = page.split('>原文与代码</h2>')[1] ?? '';
+		assert.equal([...original.matchAll(/<pre\b/g)].length, expected[0], `${slug}: restored code blocks`);
+		assert.equal(
+			[...original.matchAll(/<img\b[^>]*src="\/assets\/blog\/cnblogs\//g)].length,
+			expected[1],
+			`${slug}: restored images`
+		);
+	}
 }
 
 console.log(

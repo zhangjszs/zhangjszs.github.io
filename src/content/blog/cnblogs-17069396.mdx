@@ -13,3 +13,48 @@ original:
 原文把四位数字按出现次数枚举，再测试它能组成哪些合法的年份、月日和时分。旧程序用三个计数的乘积累计组合数，比逐分钟遍历更容易看出哪些选择可以独立计算。
 
 复查时最值得单测的是 2 月天数、大小月，以及 23:59 之后不再是合法时分。若问题允许跨非闰年和闰年，月日是否合法要跟年份一起判断，不能无条件乘起来。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。
+
+### 原文代码 1
+
+```cpp
+#include <iostream>
+int num[4],count;
+using namespace std;
+void check(int &y, int &m, int &h){
+    int year = num[0] * 1000 + num[1] * 100 + num[2] * 10 + num[3];
+    int month = num[0] * 10 + num[1];
+    int day = num[2] * 10 + num[3];
+    int hour = month;
+    int minute = day;
+    if(year > 0 && year<=9999)
+    y++;
+    if(month > 0 && month < 13 && day > 0 && day < 31)
+    m++;
+    if(hour > 0 && hour < 25 && minute >= 0 && minute < 60)
+    h++;
+}
+int main()
+{
+     for (int i = 0; i < 10; i++)
+    {
+        for (int j = 0; j < 10; j++)
+        {
+            if(i == j) continue;
+            int y = 0, m = 0, h = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                num[k] = i;
+                num[(k + 1) % 4] = num[(k + 2) % 4] = num[(k + 3) % 4] = j;
+                check(y, m, h);
+            }
+            count += y * m * h;
+        }
+    }
+    cout<<count<<endl;
+    return 0;
+}
+```

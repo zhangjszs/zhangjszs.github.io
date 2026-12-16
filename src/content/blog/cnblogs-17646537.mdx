@@ -13,3 +13,74 @@ original:
 同一题在旧文里做了两次。第一种把偶数和奇数分别收集，再依次填入偶下标和奇下标；工作量为 O(n)，额外空间也是 O(n)。
 
 第二种开两根指针，分别只访问偶下标和奇下标，找到两边放错位置的元素后交换。各位置最多扫描一次，同样为 O(n) 时间，但只用 O(1) 额外空间。两种做法都依赖题目保证的奇偶数量匹配；没有保证时不能默认总能摆完。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。另有 1 张未转载的原图，可在出处查看。
+
+### 原文代码 1
+
+```cpp
+class Solution {
+public:
+    vector<int> sortArrayByParityII(vector<int>& nums) {
+        int n = nums.size();
+        vector<int> even; // 存储偶数
+        vector<int> odd;  // 存储奇数
+
+        // 将奇数和偶数分别放入对应的数组
+        for (int num : nums) {
+            if (num % 2 == 0) {
+                even.push_back(num);
+            } else {
+                odd.push_back(num);
+            }
+        }
+
+        vector<int> result(n);
+
+        // 从奇数数组和偶数数组中交替取出元素
+        for (int i = 0; i < n; ++i) {
+            if (i % 2 == 0) {
+                result[i] = even.back();
+                even.pop_back();
+            } else {
+                result[i] = odd.back();
+                odd.pop_back();
+            }
+        }
+
+        return result;
+    }
+};
+```
+
+### 原文代码 2
+
+```cpp
+class Solution {
+public:
+    vector<int> sortArrayByParityII(vector<int>& nums) {
+        int n = nums.size();
+        int evenIdx = 0; // 偶数索引
+        int oddIdx = 1;  // 奇数索引
+
+        while (evenIdx < n && oddIdx < n) {
+            while (evenIdx < n && nums[evenIdx] % 2 == 0) {
+                evenIdx += 2; // 找到下一个偶数位上为奇数的索引
+            }
+            while (oddIdx < n && nums[oddIdx] % 2 == 1) {
+                oddIdx += 2; // 找到下一个奇数位上为偶数的索引
+            }
+
+            if (evenIdx < n && oddIdx < n) {
+                swap(nums[evenIdx], nums[oddIdx]); // 交换不满足条件的元素
+            }
+        }
+
+        return nums;
+    }
+};
+```
+
+![原文插图](/assets/blog/cnblogs/17646537-2.png)

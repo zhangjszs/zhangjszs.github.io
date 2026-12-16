@@ -13,3 +13,44 @@ original:
 早期练习用整数网格上的点对枚举直线：取得两个不同点后，判断它们是否确定了一条已经出现过的直线。旧代码分开计数水平线与竖直线，其他直线用斜率和截距作键。
 
 **归档补注：** 浮点键不是通用的精确去重办法。可改用整数式 `Ax + By + C = 0`，对三个系数约去最大公因数并统一符号，这样同一直线从不同点对得到的键一致。旧答案随原文保留，这里没有重新跑竞赛数据。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。
+
+### 原文代码 1
+
+```cpp
+#include<bits/stdc++.h>
+using namespace std;
+struct Point{
+    double x, y;
+}p[25*25];//存下每一个点
+map<pair<double,double> ,int> line;//pair存斜率k和截距b,表示直线line
+int main(){
+int cnt = 0;
+int col= 20,row=21;
+    for(int i = 0;i < row;i++){
+        for(int j = 0;j < col;j++){
+            p[cnt].x = i;
+            p[cnt++].y = j;
+        }
+    }//21条横线和20条竖线相交的整数交点，一共有cnt个点，也就是row*col个点
+    int linenum= row+col; //首先有row根横线和col根竖线，下面求斜线
+    for(int i = 0;i < cnt;i++){
+        for(int j = 0;j < cnt;j++){
+            if(p[i].x == p[j].x || p[i].y == p[j].y) continue;
+      //任意两点的连成的直线与坐标轴平行，或i、j共点，就无需统计，用continue跳过。
+            //求斜率和截距(k,b)
+            double k = (p[j].y - p[i].y) / (p[j].x - p[i].x);
+            double b = (p[j].x * p[i].y - p[j].y * p[i].x) / (p[j].x - p[i].x);
+            if(line[{k,b}] == 0){//如果此前未出现过此直线line(k,b)
+                line[{k,b}] = 1;//那么 记录此时有了此直线
+                linenum++; //并且统计直线数量增加1个
+            }//否则说明此直线之前已经有了，那么就不会再次累加ans。
+       }
+    }
+    cout << linenum<< endl;
+    return 0;
+}
+```

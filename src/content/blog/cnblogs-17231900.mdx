@@ -13,3 +13,229 @@ original:
 这组笔记从 Hello World 和基本输入输出开始，接着用 Python 表达式处理数值与字符串，最后写到按条件分段计算的练习。做在线评测时，结果正确还不够，输出格式和舍入规则也必须对应题意。
 
 这批迁移不复制 PTA 原题、样例和题库截图。原文中的练习顺序与旧解仍可通过出处查看。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。另有 2 张未转载的原图，可在出处查看。
+
+### 原文代码 1
+
+```python
+print("Hello World")
+```
+
+### 原文代码 2
+
+```python
+str1 = input()
+str2 = input()
+str3 = input()
+str = "大家好！我是"+str1+"，今年"+str2+"岁，来自"+str3+"。"
+print(str)
+```
+
+### 原文代码 3
+
+```python
+str = input()
+print("*"+str+"*")
+```
+
+### 原文代码 4
+
+```python
+import math
+
+
+r = float(input())
+print("L=%.2f" % (math.pi*r))
+```
+
+### 原文代码 5
+
+```python
+name = input()
+day = int(input())
+pay = int(input())
+tax = float(input())
+ratio = float(input())
+print("Employee Name: %s"%name)
+print("\nHours Worked:  %d"%day)
+print("Pay Rate: $%d"%pay)
+print("Gross Pay: $%d"%(day * pay))
+yanglao = float(day * pay * (tax+ratio))
+print("Deductions: %.2f" %yanglao)
+print("Net Pay: %.2f" %(day * pay - yanglao))
+```
+
+### 原文代码 6
+
+```python
+f = eval(input())
+c = 5/9 * (f-32)
+print('{:.1f}'.format(c))
+```
+
+### 原文代码 7
+
+```python
+import math
+pi = 3.14159
+r = float(input())
+S = pi * r * r
+print("%.2f" %S)
+```
+
+### 原文代码 8
+
+```python
+import math
+x=float(input())
+y=math.log(6.5*x,)
+m=math.radians(65)
+fx=math.cos(m)+(20*x+math.exp(x))/(math.sqrt(1+pow(x,4)))-y
+print("f(%.2f)=%.3f"%(x,fx))
+```
+
+### 原文代码 9
+
+```python
+hour1,min1=map(int,input().split())
+hour2,min2=map(int,input().split())
+all1=hour1*60+min1
+all2=hour2*60+min2
+hour3=(all2-all1)/60
+min3=(all2-all1)%60
+print("%d %d"%(hour3,min3))
+```
+
+### 原文代码 10
+
+```python
+import math
+x1=float(input())
+x1=math.radians(x1)
+x1=math.sin(x1)
+print("%.2f"%x1)
+```
+
+### 原文代码 11
+
+```python
+import math
+x1,y1=map(float,input().split(","))
+x2,y2=map(float,input().split(","))
+x=int(x1-x2)
+y=y1-y2
+s=math.sqrt(x**2+y**2)
+print("%.2f"%s)
+```
+
+### 原文代码 12
+
+```python
+a=input()
+b=input()
+c=input()
+s=max(a,b)
+n=max(s,c)
+print("%s"%(n))
+```
+
+### 原文代码 13
+
+```python
+from decimal import Decimal
+
+
+t=input()
+if t.endswith('C'):
+    t=t.rstrip('C')
+    t=float(t)
+    m=1.8*t+32
+    m=str(m)
+    m = Decimal(m).normalize()
+    print("%sF" % (m))
+else:
+    t=t.rstrip('F')
+    t=float(t)
+    n=(t-32)/1.8
+    n=str(n)
+    n = Decimal(n).normalize()
+    print("%sC" % (n))
+```
+
+### 原文代码 14
+
+```python
+scores = input()
+x, y = scores.split(",")
+x, y = float(x), float(y)
+average_score = (x + y) / 2
+if x < 60 or y < 60:
+    print("不合格")
+elif average_score >= 90:
+    print("成绩优秀")
+elif 80 <= average_score <= 89:
+    print("良好")
+else:
+    print("通过")
+```
+
+### 原文代码 15
+
+```python
+weight = float(input())
+height = float(input())
+bmi = weight * 703 / (height ** 2)
+bmi = int(bmi*100)/100
+print("BMI = {:.2f}".format(bmi))
+if bmi < 18.5:
+    print("体重过轻")
+elif bmi <= 25:
+    print("体重最佳")
+else:
+    print("体重超重")
+```
+
+### 原文代码 16
+
+```python
+'''weight,s=map(int,input().split())
+price=0
+discount=0
+if s<250:
+    discount=0
+elif s<500:
+    discount=0.02
+elif s<1000:
+    discount=0.05
+elif s<2000:
+    discount=0.08
+elif s<3000:
+    discount=0.1
+elif s>=3000:
+    discount=0.15
+else :
+    print(0)
+price=weight*s*(1-discount)
+price=int(price)
+print(f"{price}")'''
+a,s=input().split()
+a,s=float(a),float(s)
+if s<250:
+    d=1
+elif s<500:
+    d=0.98
+elif s<1000:
+    d=0.95
+elif s<2000:
+    d=0.92
+elif s<3000:
+    d=0.9
+elif s>=3000:
+    d=0.85
+else:
+    print(0)
+print('{}'.format(int(a*s*d)))
+```

@@ -13,3 +13,59 @@ original:
 原问题发生在为链表节点里的图书名赋值时：`BookName` 是结构体内的固定长度字符数组，不是可重新指向别处的指针，初始化后不能用赋值运算符把另一个数组整体赋给它。
 
 **归档补注：** 复制前要检查目标容量，给结尾的空字符留位置。直接用 `strcpy` 并不检查边界；`memcpy` 只拷贝指定的字节，不会替你补字符串终止符。若数据模型可以改，C++ 的可变文本通常更适合使用 `std::string`。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。
+
+在写字符串赋值给结构体成员的时候出现的报错
+
+报错的行，代码表示改变数据BookName，是将数据存储到结构体中，但是这样赋值会报错。
+
+![原文插图 1](/assets/blog/cnblogs/17091116-1.png)
+
+报错
+
+![原文插图 2](/assets/blog/cnblogs/17091116-2.png)
+
+这是结构体的组成，result是指向链表其中一个节点的指针
+
+```cpp
+struct BookInfo
+{
+    char BookName[20];
+    char WriterName[20];
+    char ISBN[13];//使用新版 无需检验加权数
+    int BookNum;//图书数量
+    int year,month,day;//出版时间
+    double BookPrice;//价格
+    char Publisher[20];//出版社名称
+    int PublisherCode[4];//出版社代码
+};
+//数据的设定
+struct Node
+{
+    struct BookInfo data;
+    struct Node* next;
+};
+```
+
+分析原因：
+
+不能直接给字符串char\[\]赋值
+
+解决方法
+
+使用strcpy函数或者memcpy函数
+
+![原文插图 3](/assets/blog/cnblogs/17091116-3.png)
+
+ strcpy()函数：是将一个字符串复制到另一块空间地址中 的函数，‘\0’是停止拷贝的终止条件，同时也会将 '\0' 也复制到目标空间。返回的是目标字符串的首地址 。
+
+```cpp
+char* strcpy(char* destination,const char* source);
+```
+
+1.char\* destination---------目标字符串的首地址
+
+2.const char\* source------被复制的字符串的首地址

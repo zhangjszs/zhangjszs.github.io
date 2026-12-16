@@ -13,3 +13,319 @@ original:
 旧文从循环开始：例如用交错级数逐项累加来估计 π，再记录了容器操作和函数练习。最后的可变参数示例用 `*nums` 接受不定数量的参数，再计算最大值与总和。
 
 复看时可以用小输入先确认循环的起止边界，再处理空集合或缺参数一类的情况。这是学习归档，不搬运 PTA 的题面、输入输出样例和截图。
+
+## 原文与代码
+
+> 历史内容按原发表版本保存。代码只作展示，未执行，勘误以本页上方为准。 原题题面、题库截图、评测模板及示例输入输出不重复转载。另有 2 张未转载的原图，可在出处查看。
+
+### 原文代码 1
+
+```python
+import math
+
+def estimate_pi(n):
+    total = 0
+    ret = 0
+    for i in range(n+1):
+        if i % 2 == 0:
+            sign = 1
+        else:
+            sign = -1
+        term = sign/((2 * i + 1)*math.pow(3,i))
+        total += term
+    ret = math.sqrt(12) * total
+    return ret
+
+n = int(input())
+p = estimate_pi(n)
+print(f'pi = {p}')
+```
+
+### 原文代码 2
+
+```python
+while True:
+    score = int(input())
+    if score < 0:
+        print('end')
+        break
+    elif score > 100:
+        print('data error!')
+    elif score >= 90:
+        print('A')
+    elif score >= 80:
+        print('B')
+    elif score >= 70:
+        print('C')
+    elif score >= 60:
+        print('D')
+    else:
+        print('E')
+```
+
+### 原文代码 3
+
+```python
+def encrypt_string(s):
+    result = ''
+    for c in s:
+        if c.isupper():
+            result += chr((ord(c) - ord('A') + 5) % 26 + ord('A'))
+        elif c.islower():
+            result += chr((ord(c) - ord('a') + 3) % 26 + ord('a'))
+        else:
+            result += c
+    return result
+c = input()
+n = encrypt_string(c)
+print(n)
+```
+
+### 原文代码 4
+
+```python
+def fibonacci(n):
+    if n == 1 or n == 2:
+        return 1
+    else:
+        return fibonacci(n - 1) + fibonacci(n - 2)
+
+n = int(input())
+i = 1
+while True:
+    if len(str(fibonacci(i))) >= n:
+        print(fibonacci(i))
+        break
+    i += 1
+```
+
+### 原文代码 5
+
+```python
+str = "JanFebMarAprMayJunJulAugSepOctNovDec"
+n = int(input())
+pos = (int(n) - 1)*3
+month = str[pos:pos+3]
+if int(n)<=12 and int(n)>0:
+    print(month)
+else:
+    print('error')
+'''
+month = input()
+month_dict = {
+    '1': 'Jan',
+    '2': 'Feb',
+    '3': 'Mar',
+    '4': 'Apr',
+    '5': 'May',
+    '6': 'Jun',
+    '7': 'Jul',
+    '8': 'Aug',
+    '9': 'Sep',
+    '10': 'Oct',
+    '11': 'Nov',
+    '12': 'Dec'
+}
+if month in month_dict:
+    print(month_dict[month])
+else:
+    print("error")'''
+```
+
+### 原文代码 6
+
+```python
+scores = input()
+scores = scores.split(",")
+scores = [float(score) for score in scores]
+scores.sort()
+scores = scores[1:-1]
+average_score = sum(scores) / len(scores)
+print("%.1f" % average_score )
+```
+
+### 原文代码 7
+
+```python
+vote = input()
+vote_set = set(vote.split(','))
+team2_set = {'6', '7', '8', '9', '10'}
+team1_set = {'1','2','3','4','5'}
+no_vote_set = team2_set - vote_set
+no_vote_list = list(no_vote_set)
+no_vote_list.sort
+if len(no_vote_list) != 0:
+    print(' '.join(str(x) for x in no_vote_list))
+else:
+    print(0)
+```
+
+### 原文代码 8
+
+```python
+scores = []
+credits = []
+while True:
+    s = input()
+    if s == '#':
+        break
+    s = s.split()
+    scores.append(int(s[0]))
+    credits.append(int(s[1]))
+
+score_sum = 0
+credit_sum = 0
+for i in range(len(scores)):
+    if scores[i] >= 90:
+        scores[i] = (scores[i] - 90) / 10 + 4
+    elif scores[i] >= 80:
+        scores[i] = (scores[i] - 80) / 10 + 3
+    elif scores[i] >= 70:
+        scores[i] = (scores[i] - 70) / 10 + 2
+    elif scores[i] >= 60:
+        scores[i] = (scores[i] - 60) / 10 + 1
+    else:
+        scores[i] = 0
+    score_sum += scores[i] * credits[i]
+    credit_sum += credits[i]
+avg = score_sum / credit_sum
+print('课程绩点   学分   课程学分绩点')
+for i in range(len(scores)):
+    if scores[i] == 0:
+        print('%-9d%-9d%-8.2f' % (scores[i], credits[i], scores[i] * credits[i]))
+    else:
+        print('%-9.1f%-9d%-8.2f' % (scores[i], credits[i], scores[i] * credits[i]))
+print('平均学分绩点 = %.2f' % avg)
+```
+
+### 原文代码 9
+
+```python
+dict1={}
+dict2={}
+while 1:
+    s=input()
+    if s=="#":
+        break
+    name,score=s.split()
+    if name in dict1.keys():
+        dict1[name]+=eval(score)
+        dict2[name]+=1
+    else:
+        dict1[name]=eval(score)
+        dict2[name]=1
+print("姓 名     平均成绩")
+for name in dict1.keys():
+    print("{:8}{:.2f}".format(name,dict1[name]/dict2[name]))
+```
+
+### 原文代码 10
+
+```python
+def fun(n):
+    if n < 2:
+        y = 3*n+5
+    elif 2 <= x <3:
+        y = 2*sin(n)-1
+    else :
+        y = (1+x**2)**0.5
+    return y
+```
+
+### 原文代码 11
+
+```python
+def isflower(n):
+    b=int(n%10)
+    c=int((n/10)%10)
+    d=int(n/100)
+    if(b**3+c**3+d**3==n):
+        return True
+    else:
+        return False
+```
+
+### 原文代码 12
+
+```python
+def huiwen(s):
+    s = s.lower()
+    s = ''.join(s.split(' '))
+    if s == s[::-1]:
+        return 1
+    else:
+        return 0
+```
+
+### 原文代码 13
+
+```python
+def prime(p):
+    if p <= 1:
+        return False
+    for i in range(2, p):
+        if p % i == 0:
+            return False
+    return True
+
+def PrimeSum(m, n):
+    sum = 0
+    for i in range(m, n+1):
+        if prime(i):
+            sum += i
+    return sum
+```
+
+### 原文代码 14
+
+```python
+def leap_year(year):
+    if year <= 1582:
+        print('年份必须大于1582年')
+        return
+    if year % 4 == 0 and year % 100 != 0 or year % 400 == 0:
+        print('%d年是闰年' % year)
+    else:
+        print('%d年不是闰年' % year)
+
+
+if __name__ == '__main__':
+    year = int(input())
+    leap_year(year)
+```
+
+### 原文代码 15
+
+```python
+def count_char(s):
+    upper = 0
+    lower = 0
+    num = 0
+    other = 0
+    for c in s:
+        if c.isupper():
+            upper += 1
+        elif c.islower():
+            lower += 1
+        elif c.isdigit():
+            num += 1
+        else:
+            other += 1
+    return upper, lower, num, other
+
+if __name__ == '__main__':
+    s = input()
+    result = count_char(s)
+    print(result)
+```
+
+### 原文代码 16
+
+```python
+def fun_demo(*nums):
+    print('参数为:', nums)
+    print('参数最大值为:', max(nums))
+    print('参数累加和为:', sum(nums))
+
+fun_demo(1, 2, 3, 4)
+```
