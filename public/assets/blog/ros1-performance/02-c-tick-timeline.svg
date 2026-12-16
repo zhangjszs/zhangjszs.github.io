@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330">
+<rect width="720" height="330" rx="16" fill="#f6f4ec"/>
+<g fill="#172d31" font-family="system-ui, sans-serif" font-size="23">
+<text x="27" y="42" font-weight="700">Control ticks · illustrative example</text>
+<text x="172" y="85">0</text><text x="390" y="85">20 ms</text><text x="630" y="85">40 ms</text>
+<text x="27" y="140">Original</text><text x="27" y="211">Optimized</text><text x="27" y="282">Zero compute</text>
+</g>
+<path d="M180 99v201 M420 99v201 M660 99v201" stroke="#889798" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M240 133h228 M240 204h96" stroke="#197461" stroke-width="6"/>
+<path d="M468 133h192 M336 204h84 M240 275h180" stroke="#a44920" stroke-width="4" stroke-dasharray="8 5"/>
+<g fill="#197461"><circle cx="240" cy="133" r="6"/><circle cx="240" cy="204" r="6"/><circle cx="240" cy="275" r="6"/></g>
+<g fill="#172d31" font-family="system-ui, sans-serif" font-size="18">
+<text x="222" y="120">5 ms</text><text x="452" y="120">24 ms</text><text x="316" y="191">13 ms</text>
+<text x="516" y="158">Wait</text><text x="355" y="229">Wait</text><text x="300" y="300">Wait</text>
+</g>
+<path d="m660 124 -9 18h18z M420 195l-9 18h18z M420 266l-9 18h18z" fill="#172d31"/>
+</svg>

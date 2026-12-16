@@ -10,6 +10,8 @@ import PaperFigure from '../../components/papers/PaperFigure.astro';
 import PaperReferences from '../../components/papers/PaperReferences.astro';
 import PaperSeries from '../../components/papers/PaperSeries.astro';
 
+聚类 P95 从 7.40 ms 降到 0.80 ms 后，我把候选放回同一段录包。点云阶段确实更快，但软件整链 P95 从 51.80 ms 变成 52.24 ms，正式对照还少了一帧交付。哪些毫秒被省下了，哪些毫秒只是转移到了等待？这是后面五篇要追的问题。
+
 <PaperHeader
 	number={1}
 	summary={
@@ -37,7 +39,7 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 	height={510}
 />
 
-**这一轮的约束：**不削减输入点、不放宽距离阈值，也不把格子平均值拿来代替原始点。否则即使耗时更低，也已经换了问题。
+**这一轮的约束：** 不削减输入点、不放宽距离阈值，也不把格子平均值拿来代替原始点。否则即使耗时更低，也已经换了问题。
 
 ## II. 欧式聚类的图模型
 
@@ -76,6 +78,26 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 	width={1060}
 	height={590}
 />
+
+下面是便于复现思路的伪代码，不是未公开候选的源码。这里假定格宽等于半径、索引用数学上的向下取整；生产比较仍应以基线的浮点边界和实际输出规则为准。
+
+```text
+for each point i:
+    cell[i] = floor(point[i] / radius)  # 逐轴计算，负坐标也向下取整
+    bins[cell[i]].append(i)
+
+for each point i:
+    for each of the 27 cells around cell[i]:
+        for j in bins[cell]:
+            if j > i and baseline_accepts(point[i], point[j], radius):
+                union(i, j)  # 每个无向点对只检查一次
+
+groups = group original point indices by find(i)
+groups = filter by baseline cluster-size limits
+return emit using the baseline member and cluster order
+```
+
+最后一步不能用并查集根编号代替。若对照要求与基线的遍历顺序逐项一致，就要按可核验的基线规则重建序列，而不能只把根排序。
 
 **正确性与复杂度。** 在固定输入和邻接判据下，候选包含全部真实边，且距离复核不接受假边时，两种方法得到同一组连通分量。这个结论不自动保证输出顺序相同。性能收益也依赖局部密度：若大量点挤在同格或邻格，候选点对数仍可能接近二次量级，不能把本次实测外推成对任意点云的线性保证。
 

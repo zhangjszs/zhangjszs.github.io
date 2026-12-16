@@ -10,6 +10,8 @@ import PaperFigure from '../../components/papers/PaperFigure.astro';
 import PaperReferences from '../../components/papers/PaperReferences.astro';
 import PaperSeries from '../../components/papers/PaperSeries.astro';
 
+我把计时终点从发布函数返回移到独立订阅者真正收到消息。共享内存接收和外部 ROS 接收由此有了两条不同的延迟数据；与此同时，减少逐帧同步也改变了崩溃后能恢复什么。
+
 <PaperHeader
 	number={6}
 	summary={
@@ -43,7 +45,7 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 
 ## III. 耐久与恢复约束
 
-两组都使用新的通信架构。SQLite 文档 <a href="#ref-2">[2]</a> 说明 WAL 模式使用 FULL 同步时会在每次事务提交后增加同步操作。L 保留逐帧耐久，独立共享内存接收 P95 为 1,208.880 µs。G 在范围内使用内存推进，并提前耐久预留区间，独立接收 P95 为 288.559 µs。L 逐输入事务 768 次，最短 569.548 µs，最佳单事务 P95 961.322 µs；说明当前已测的 WSL2 存储路径上，逐帧事务本身已超过 510 µs，**不说明物理硬件极限就是这个数字**。
+两组都使用新的通信架构。SQLite 文档 <a href="#ref-2">[2]</a> 说明 WAL 模式使用 FULL 同步时会在每次事务提交后增加同步操作。L 保留逐帧耐久，独立共享内存接收 P95 为 1,208.880 µs。G 在范围内使用内存推进，并提前耐久预留区间，独立接收 P95 为 288.559 µs。逐输入 WAL FULL 事务应按候选单独统计，不能把多组事务的汇总数或其中一组的最低延迟归给 L。L 与 G 的接收数字是整个候选的对照，两者的轮询和额外检查也存在差别，不能把差值全算作耐久策略的净收益。
 
 两组耐久契约的区别见 <a href="#fig-2">Fig. 2</a>。
 
@@ -57,6 +59,8 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 />
 
 G 的代价是崩溃时可能失去最近易失的准入结果、跳过未使用的预留范围，重启要重新准入。整库回退还可能丢失已确认撤销。前导成本也没有消失：四个首次预留帧的独立接收耗时约 817–1,907 µs；将 64 帧前导计入时，0.510 ms 内的独立接收为 247/256。不能用正式热段的中位或 P95 掩盖这些冷启动成本。
+
+**更正说明。** 初版将四组对照的事务汇总和最低观测值误写成 L 组数据。本版撤回这处归属，不以未复核的分组数值代替；独立接收指标不受此处更正影响。
 
 **决定。** 将 G 保留为独立研究候选，明确标记恢复契约改变；L 作为逐帧耐久对照继续保留。不要为了达标把同步保障或恢复反例从分母里删掉。
 

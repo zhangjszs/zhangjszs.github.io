@@ -37,6 +37,12 @@ for (const article of articles) {
 				<section class="blog-index-group" aria-labelledby="ros1-performance-series">
 					<h2 id="ros1-performance-series">ROS 1 性能优化系列</h2>
 					<p>按实验顺序记录从点云聚类到独立进程接收的六次复盘。结论限于离线试验，不代表实车验收。</p>
+					<ol class="research-route" aria-label="研究路线">
+						<li>聚类加速约 9.2 倍 → 整链为什么没变快？</li>
+						<li>拆开计算和周期等待 → 追查没有进入回调的 INS 消息</li>
+						<li>确认位姿后 → 分别验证路径几何与控制提交资格</li>
+						<li>压低计算耗时后 → 分开核对接收延迟与恢复代价</li>
+					</ol>
 					<BlogEntries entries={performanceSeries} ordered />
 				</section>
 			)
@@ -98,6 +104,12 @@ for (const article of articles) {
 		color: var(--link-color);
 		cursor: pointer;
 		text-decoration: underline;
+	}
+	.research-route {
+		padding-inline-start: 1.5rem;
+		margin-block: 0 1.25rem;
+		color: var(--muted-foreground);
+		line-height: 1.65;
 	}
 	.blog-index-group + .blog-index-group {
 		margin-top: 2.25rem;

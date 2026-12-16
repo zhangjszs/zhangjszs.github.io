@@ -126,7 +126,7 @@ console.log('CSDN archive paths, original links, code blocks, local images and f
 
 const papers = {
 	'01-clustering': { figures: 6, references: 4 },
-	'02-latency': { figures: 2, references: 1 },
+	'02-latency': { figures: 3, references: 1 },
 	'03-pose-sync': { figures: 2, references: 3 },
 	'04-validation': { figures: 3, references: 3 },
 	'05-scheduling': { figures: 2, references: 4 },
@@ -156,6 +156,14 @@ for (const [part, { figures, references }] of Object.entries(papers)) {
 		assert.ok(readFileSync(new URL(imagePath.slice(1), dist)).length, imagePath);
 	}
 }
+const clustering = read('blog/ros1-performance-01-clustering/index.html');
+assert.match(clustering, /<strong>这一轮的约束：<\/strong>/);
+assert.match(clustering, /baseline_accepts/);
+const delivery = read('blog/ros1-performance-06-delivery/index.html');
+assert.match(delivery, /更正说明。/);
+assert.doesNotMatch(delivery, /L 逐输入事务 768 次/);
+assert.match(blogIndex, /aria-label="研究路线"/);
+
 console.log('Six ROS 1 papers: archive/RSS entries, abstract, index terms, figures and citations verified.');
 
 assert.match(blogIndex, /aria-label="笔记分区"/);

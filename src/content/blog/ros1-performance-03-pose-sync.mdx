@@ -10,6 +10,8 @@ import PaperFigure from '../../components/papers/PaperFigure.astro';
 import PaperReferences from '../../components/papers/PaperReferences.astro';
 import PaperSeries from '../../components/papers/PaperSeries.astro';
 
+一段录包里，12,112 条惯性导航消息到达定位节点，只有 3,402 条进入定位回调。其余 8,710 条并没有到位姿匹配这一步。先把消息去向数清楚，再讨论怎么缩短同步等待。
+
 <PaperHeader
 	number={3}
 	summary={
@@ -25,6 +27,8 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 **WP33–40 · 入口队列、因果匹配与在线时限。** 要让点云尽快拿到位姿，直觉是“马上拿最近的一条”。但如果最近只是最近到达、不是设备时间最近，或者控制器消费时已经过期，延迟数字会变小，结果却不再是原来的问题。
 
 ## II. 消息入账与有界历史
+
+先核对两条账：12,112 = 3,402 + 8,710；3,402 = 4（初始化）+ 3,398（发布）。约 71.9% 的覆盖发生在回调前，而不是同步算法拒绝了这些消息。增加历史长度也不能找回从未进入历史的消息。
 
 在一次完整录包 <a href="#ref-1">[1]</a> 中，定位节点收到 12,112 条 INS；深度 1 的订阅由 50 Hz 循环取出，实际只有 3,402 次回调，8,710 条被覆盖，末尾无积压。四次回调用于初始化，所以发布 3,398 条状态；下游看到状态后没有再覆盖。这定位了数据缺口在**入口消费**而不是融合或规划节点。
 
