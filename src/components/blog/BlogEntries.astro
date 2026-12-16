@@ -1,0 +1,79 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../../utils/paths';
+
+interface Props {
+	entries: CollectionEntry<'blog'>[];
+	ordered?: boolean;
+}
+
+const { entries, ordered = false } = Astro.props;
+const List = ordered ? 'ol' : 'ul';
+---
+
+<List class:list={['blog-entries', { 'series-entries': ordered }]}>
+	{
+		entries.map(({ id, data }, index) => (
+			<li class="blog-row">
+				<a href={withBase('/blog/' + id + '/')} class="blog-row-title">
+					{ordered && (
+						<span class="entry-number" aria-hidden="true">
+							{String(index + 1).padStart(2, '0')}
+						</span>
+					)}
+					{data.title}
+				</a>
+				{!ordered && (
+					<p class="blog-row-meta">
+						<time datetime={data.date}>{data.date}</time>
+						{data.original && <span class="blog-row-source">{data.original.platform}</span>}
+					</p>
+				)}
+			</li>
+		))
+	}
+</List>
+
+<style>
+	.blog-entries {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.blog-row {
+		padding-block: 0.65rem;
+	}
+	.blog-row + .blog-row {
+		border-top: 1px solid var(--border);
+	}
+	.blog-row-title {
+		color: var(--link-color);
+		display: inline;
+		font-weight: 560;
+		text-underline-offset: 0.18em;
+	}
+	.series-entries .blog-row-title {
+		display: grid;
+		grid-template-columns: 1.75rem minmax(0, 1fr);
+		align-items: baseline;
+	}
+	.entry-number {
+		color: var(--muted-foreground);
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
+		font-size: 0.8rem;
+	}
+	.blog-row-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0.2rem 0 0;
+		color: var(--muted-foreground);
+		font-size: 0.82rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.blog-row-source::before {
+		content: '· ';
+		margin-inline-end: 0.15rem;
+	}
+</style>

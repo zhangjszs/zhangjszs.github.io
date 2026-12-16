@@ -1,85 +1,126 @@
 ---
 import { getCollection } from 'astro:content';
+import BlogEntries from '../../components/blog/BlogEntries.astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
-import { withBase } from '../../utils/paths';
 
-const articles = (await getCollection('blog')).sort((a, b) => (b.data.date ?? '').localeCompare(a.data.date ?? ''));
+const articles = (await getCollection('blog')).sort(
+	(a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id)
+);
 const performanceSeries = articles
 	.filter(({ id }) => id.startsWith('ros1-performance-'))
 	.sort((a, b) => a.id.localeCompare(b.id));
 const recent = articles.filter(({ id, data }) => !data.original && !id.startsWith('ros1-performance-'));
 const archives = new Map<string, typeof articles>();
+let archiveCount = 0;
 for (const article of articles) {
 	if (!article.data.original) continue;
 	const year = article.data.date.slice(0, 4);
 	const entries = archives.get(year) ?? [];
 	entries.push(article);
 	archives.set(year, entries);
+	archiveCount += 1;
 }
 ---
 
 <ReadingLayout title="笔记 | Kerwin Zhang" description="技术随笔、项目复盘与学习笔记。">
-	<section data-pagefind-body>
+	<section class="blog-index" data-pagefind-body>
 		<h1>笔记</h1>
+		<p class="blog-intro">工程复盘和学习笔记。专题按顺序读，旧文按原发表年份找。</p>
+		<nav class="blog-index-nav" aria-label="笔记分区" data-pagefind-ignore>
+			{performanceSeries.length > 0 && <a href="#ros1-performance-series">专题系列</a>}
+			{recent.length > 0 && <a href="#recent-notes">新笔记</a>}
+			{archiveCount > 0 && <a href="#blog-archive-heading">旧文归档</a>}
+			<button type="button" data-search-open>站内搜索</button>
+		</nav>
 		{
 			performanceSeries.length > 0 && (
-				<section aria-labelledby="ros1-performance-series">
+				<section class="blog-index-group" aria-labelledby="ros1-performance-series">
 					<h2 id="ros1-performance-series">ROS 1 性能优化系列</h2>
-					<p>
-						从点云聚类出发，依次讨论测时、位姿同步、路径验证、控制调度和进程间通信。本文集记录离线工程试验，不代表实车验收。
-					</p>
-					<ol class="reading-list">
-						{performanceSeries.map(({ id, data }) => (
-							<li>
-								<a href={withBase('/blog/' + id + '/')}>{data.title}</a>
-							</li>
-						))}
-					</ol>
+					<p>按实验顺序记录从点云聚类到独立进程接收的六次复盘。结论限于离线试验，不代表实车验收。</p>
+					<BlogEntries entries={performanceSeries} ordered />
 				</section>
 			)
 		}
 		{
-			recent.length ? (
-				<ul class="reading-list">
-					{recent.map(({ id, data }) => (
-						<li>
-							<a href={withBase(`/blog/${id}/`)}>{data.title}</a>
-							{data.date && (
-								<p>
-									<time datetime={data.date}>{data.date}</time>
-								</p>
-							)}
-						</li>
-					))}
-				</ul>
-			) : (
-				archives.size === 0 && performanceSeries.length === 0 && <p>还没有发布笔记。</p>
+			recent.length > 0 && (
+				<section class="blog-index-group" aria-labelledby="recent-notes">
+					<h2 id="recent-notes">新笔记</h2>
+					<BlogEntries entries={recent} />
+				</section>
 			)
 		}
 		{
-			archives.size > 0 && (
-				<section aria-labelledby="blog-archive-heading">
+			archiveCount > 0 && (
+				<section class="blog-index-group" aria-labelledby="blog-archive-heading">
 					<h2 id="blog-archive-heading">旧文归档</h2>
-					<p>保留最初的发表日期和原文链接。随手记、练习和旧环境记录不等同于现在的项目文档。</p>
-					{[...archives].map(([year, entries]) => (
-						<details open={recent.length === 0}>
+					<p>共 {archiveCount} 篇，保留原发表日期和来源。旧环境记录不等同于现行项目文档。</p>
+					{[...archives].map(([year, entries], index) => (
+						<details open={index === 0}>
 							<summary>
-								{year} 年 · {entries.length} 篇
+								<span>{year} 年</span>
+								<span class="archive-count">{entries.length} 篇</span>
 							</summary>
-							<ul class="reading-list">
-								{entries.map(({ id, data }) => (
-									<li>
-										<a href={withBase(`/blog/${id}/`)}>{data.title}</a>
-										<p>
-											<time datetime={data.date}>{data.date}</time> · {data.original?.platform}
-										</p>
-									</li>
-								))}
-							</ul>
+							<BlogEntries entries={entries} />
 						</details>
 					))}
 				</section>
 			)
 		}
+		{articles.length === 0 && <p>还没有发布笔记。</p>}
 	</section>
 </ReadingLayout>
+
+<style>
+	.blog-intro,
+	.blog-index-group > p {
+		color: var(--muted-foreground);
+		margin-block: 0.4rem 0.9rem;
+	}
+	.blog-index-nav {
+		display: flex;
+		gap: 0 1rem;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-block: 0.25rem 1.3rem;
+		border-bottom: 1px solid var(--border);
+	}
+	.blog-index-nav a,
+	.blog-index-nav button {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: 44px;
+	}
+	.blog-index-nav button {
+		border: 0;
+		padding: 0;
+		background: transparent;
+		font: inherit;
+		color: var(--link-color);
+		cursor: pointer;
+		text-decoration: underline;
+	}
+	.blog-index-group + .blog-index-group {
+		margin-top: 2.25rem;
+	}
+	.blog-index-group h2 {
+		scroll-margin-block-start: 1.1rem;
+		font-size: clamp(1.35rem, 3.25vw, 1.75rem);
+		line-height: 1.35;
+	}
+	details {
+		border-top: 1px solid var(--border);
+	}
+	details:last-child {
+		border-bottom: 1px solid var(--border);
+	}
+	summary {
+		min-block-size: 44px;
+		padding: 0.65rem 0.2rem;
+		cursor: pointer;
+	}
+	.archive-count {
+		margin-inline-start: 0.6rem;
+		color: var(--muted-foreground);
+		font-size: 0.82rem;
+	}
+</style>

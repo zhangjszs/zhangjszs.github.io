@@ -5,7 +5,7 @@ import CodePreview from '../../components/CodePreview.astro';
 import FileTree from '../../components/FileTree.astro';
 import MermaidDiagram from '../../components/MermaidDiagram.astro';
 import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
-import { SITE_NAME } from '../../data/site';
+import { SITE_AUTHOR, SITE_NAME } from '../../data/site';
 import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
@@ -18,7 +18,10 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const { title, description, date, relatedProject, original } = article.data;
+const { title, description, date, relatedProject, original, tags } = article.data;
+const isPaper = article.id.startsWith('ros1-performance-');
+const kind = original ? 'archive' : isPaper ? 'paper' : 'note';
+const indexTarget = original ? '/blog/#blog-archive-heading' : isPaper ? '/blog/#ros1-performance-series' : '/blog/';
 const publishedTime = date ? new Date(date).toISOString() : undefined;
 ---
 
@@ -28,24 +31,91 @@ const publishedTime = date ? new Date(date).toISOString() : undefined;
 	ogType="article"
 	publishedTime={publishedTime}
 >
-	<article data-pagefind-body>
-		<header>
+	<article data-pagefind-body data-article-kind={kind}>
+		<header class="blog-entry-header">
+			<p class="blog-entry-kind">{original ? '旧文归档' : isPaper ? '专题文章' : '技术笔记'}</p>
 			<h1>{title}</h1>
-			{
-				date && (
-					<p class="reading-meta">
-						<time datetime={date}>{date}</time>
-					</p>
-				)
-			}
+			<p class="reading-meta blog-entry-meta">
+				<span lang="en">{SITE_AUTHOR}</span>
+				<span aria-hidden="true">·</span>
+				<span>{original ? '原发 ' : '发布 '}<time datetime={date}>{date}</time></span>
+				{
+					original && (
+						<a href={original.url} class="blog-entry-original">
+							{original.platform}原文 ↗
+						</a>
+					)
+				}
+			</p>
+			{!isPaper && description && <p class="blog-entry-description">{description}</p>}
 		</header>
-		<div class="app-prose reading-body">
+		<div class="app-prose reading-body blog-entry-body">
 			<Content components={{ MermaidDiagram, ScreenshotGallery, CodePreview, FileTree }} />
 		</div>
+		{
+			!isPaper && tags.length > 0 && (
+				<p class="blog-entry-tags" aria-label="主题">
+					<span>主题：</span>
+					{tags.join('、')}
+				</p>
+			)
+		}
 		<nav class="reading-links" aria-label="笔记链接">
-			<a href={withBase('/blog/')}>← 全部笔记</a>
+			<a href={withBase(indexTarget)}>← {original ? '返回旧文归档' : isPaper ? '返回系列目录' : '全部笔记'}</a>
 			{original && <a href={original.url}>{original.platform}原文 ↗</a>}
 			{relatedProject && <a href={withBase(`/projects/${relatedProject}/`)}>相关项目</a>}
 		</nav>
 	</article>
 </ReadingLayout>
+
+<style>
+	.blog-entry-kind {
+		font-size: 0.82rem;
+		color: var(--muted-foreground);
+		margin: 0 0 0.55rem;
+	}
+	.blog-entry-header .blog-entry-meta {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.5rem;
+		row-gap: 0.2rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.blog-entry-description {
+		color: var(--muted-foreground);
+		margin-block: 0.75rem 0;
+		line-height: 1.55;
+	}
+	.blog-entry-tags {
+		color: var(--muted-foreground);
+		font-size: 0.85rem;
+		margin-block: 2rem 0;
+	}
+	.blog-entry-body :global(h2) {
+		font-size: clamp(1.35rem, 3.35vw, 1.8rem);
+		line-height: 1.4;
+	}
+	.blog-entry-body :global(blockquote) {
+		font-size: 1rem;
+		font-style: normal;
+		line-height: 1.65;
+	}
+	.blog-entry-body :global(pre) {
+		max-width: 100%;
+		overflow-x: auto;
+		overflow-wrap: normal;
+	}
+	.blog-entry-body :global(pre code) {
+		white-space: pre;
+	}
+	.blog-entry-body :global(h5),
+	.blog-entry-body :global(h6) {
+		margin-block: 1.2em 0.45em;
+		font-size: 1em;
+		font-weight: 650;
+	}
+	.blog-entry-body :global(figcaption) {
+		color: var(--muted-foreground);
+		font-size: 0.85rem;
+	}
+</style>

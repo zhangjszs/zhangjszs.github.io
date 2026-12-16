@@ -157,3 +157,27 @@ for (const [part, { figures, references }] of Object.entries(papers)) {
 	}
 }
 console.log('Six ROS 1 papers: archive/RSS entries, abstract, index terms, figures and citations verified.');
+
+assert.match(blogIndex, /aria-label="笔记分区"/);
+assert.match(blogIndex, /class="blog-index-nav"[^>]*>[\s\S]+?data-search-open/);
+const archiveCount = notes.filter((slug) => /^(?:csdn|cnblogs)-/.test(slug)).length;
+assert.ok(blogIndex.includes('共 ' + archiveCount + ' 篇'), 'archive count is derived from published entries');
+const archive = blogIndex.split('id="blog-archive-heading"')[1];
+assert.equal((archive.match(/<details\b[^>]*\bopen\b/g) || []).length, 1, 'open only the latest archive year');
+for (const slug of notes) {
+	const page = read('blog/' + slug + '/index.html');
+	const isArchive = /^(?:csdn|cnblogs)-/.test(slug);
+	const isPaper = slug.startsWith('ros1-performance-');
+	assert.match(page, new RegExp('data-article-kind="' + (isArchive ? 'archive' : isPaper ? 'paper' : 'note') + '"'));
+	const header = page.split('class="blog-entry-header"')[1]?.split('</header>')[0];
+	assert.ok(header, slug);
+	assert.match(header, /Kerwin Zhang/, slug);
+	assert.match(header, /<time datetime="\d{4}-\d{2}-\d{2}"/, slug);
+	if (isArchive) {
+		assert.match(header, /原发/, slug);
+		assert.match(header, /https:\/\/(?:blog\.csdn\.net|www\.cnblogs\.com)\//, slug);
+		assert.ok(page.includes('href="/blog/#blog-archive-heading"'), slug);
+	}
+	if (isPaper) assert.ok(page.includes('href="/blog/#ros1-performance-series"'), slug);
+}
+console.log('Blog index groups, archive disclosure and shared article metadata verified.');
