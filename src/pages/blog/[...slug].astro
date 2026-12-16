@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const { title, description, date, relatedProject } = article.data;
+const { title, description, date, relatedProject, original } = article.data;
 const publishedTime = date ? new Date(date).toISOString() : undefined;
 ---
 
@@ -44,6 +44,7 @@ const publishedTime = date ? new Date(date).toISOString() : undefined;
 		</div>
 		<nav class="reading-links" aria-label="笔记链接">
 			<a href={withBase('/blog/')}>← 全部笔记</a>
+			{original && <a href={original.url}>{original.platform}原文 ↗</a>}
 			{relatedProject && <a href={withBase(`/projects/${relatedProject}/`)}>相关项目</a>}
 		</nav>
 	</article>

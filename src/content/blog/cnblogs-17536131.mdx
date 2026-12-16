@@ -1,0 +1,15 @@
+---
+title: 'C++ 学习记录 Day 3：头文件保护与排列枚举'
+description: '复习 include guard，再用标准库函数枚举排列。'
+date: '2023-07-07'
+tags: ['C++', '学习记录']
+original:
+  platform: '博客园'
+  url: 'https://www.cnblogs.com/jszs0013/p/17536131.html'
+---
+
+> 博客园旧文整理版。原题名：c++ day3。
+
+头文件保护用 `#ifndef`、`#define` 和 `#endif` 让同一头文件在一个翻译单元里只展开一次。原文随后记录了排列枚举，用 `std::next_permutation` 按字典序生成后继。
+
+如果希望从起点访问全部不同排列，要先排序，再处理初始排列；输入有相同元素时，也要区分「值的不同排列」和「把位置当成有身份的元素」。

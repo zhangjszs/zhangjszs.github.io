@@ -4,15 +4,24 @@ import ReadingLayout from '../../layouts/ReadingLayout.astro';
 import { withBase } from '../../utils/paths';
 
 const articles = (await getCollection('blog')).sort((a, b) => (b.data.date ?? '').localeCompare(a.data.date ?? ''));
+const recent = articles.filter(({ data }) => !data.original);
+const archives = new Map<string, typeof articles>();
+for (const article of articles) {
+	if (!article.data.original) continue;
+	const year = article.data.date.slice(0, 4);
+	const entries = archives.get(year) ?? [];
+	entries.push(article);
+	archives.set(year, entries);
+}
 ---
 
 <ReadingLayout title="笔记 | Kerwin Zhang" description="技术随笔、项目复盘与学习笔记。">
 	<section data-pagefind-body>
 		<h1>笔记</h1>
 		{
-			articles.length ? (
+			recent.length ? (
 				<ul class="reading-list">
-					{articles.map(({ id, data }) => (
+					{recent.map(({ id, data }) => (
 						<li>
 							<a href={withBase(`/blog/${id}/`)}>{data.title}</a>
 							{data.date && (
@@ -24,7 +33,32 @@ const articles = (await getCollection('blog')).sort((a, b) => (b.data.date ?? ''
 					))}
 				</ul>
 			) : (
-				<p>还没有发布笔记。</p>
+				archives.size === 0 && <p>还没有发布笔记。</p>
+			)
+		}
+		{
+			archives.size > 0 && (
+				<section aria-labelledby="blog-archive-heading">
+					<h2 id="blog-archive-heading">旧文归档</h2>
+					<p>保留最初的发表日期和原文链接。随手记、练习和旧环境记录不等同于现在的项目文档。</p>
+					{[...archives].map(([year, entries]) => (
+						<details open={recent.length === 0}>
+							<summary>
+								{year} 年 · {entries.length} 篇
+							</summary>
+							<ul class="reading-list">
+								{entries.map(({ id, data }) => (
+									<li>
+										<a href={withBase(`/blog/${id}/`)}>{data.title}</a>
+										<p>
+											<time datetime={data.date}>{data.date}</time> · {data.original?.platform}
+										</p>
+									</li>
+								))}
+							</ul>
+						</details>
+					))}
+				</section>
 			)
 		}
 	</section>

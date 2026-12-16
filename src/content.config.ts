@@ -40,6 +40,12 @@ export const collections = {
 			date: z.string(),
 			tags: z.array(z.string()).optional().default([]),
 			relatedProject: z.string().optional(),
+			original: z
+				.object({
+					platform: z.enum(['博客园', 'CSDN']),
+					url: z.url({ protocol: /^https$/ }),
+				})
+				.optional(),
 		}),
 	}),
 };

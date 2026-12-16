@@ -1,0 +1,17 @@
+---
+title: 'C++ 学习记录 Day 13：迭代器与 auto'
+description: '区分迭代器类别，理解尾后位置和自动类型推导。'
+date: '2023-07-20'
+tags: ['C++', 'STL']
+original:
+  platform: '博客园'
+  url: 'https://www.cnblogs.com/jszs0013/p/17569872.html'
+---
+
+> 博客园旧文整理版。原题名：c++ day 13。
+
+这篇用 `begin()` 与 `end()` 整理半开区间遍历。单向迭代器向前移动，双向迭代器可以退回，随机访问迭代器才支持用偏移跳跃。尾后迭代器只作为边界，不能解引用。
+
+`auto` 可以省去长的迭代器类型，但不改变迭代器本身的能力和有效期。这篇旧博客还链接到当时单写的一篇 CSDN `auto` 笔记。
+
+旧文中的延伸链接：[C++ 里面的 auto 类型](https://blog.csdn.net/zcw_jszs/article/details/131840270)。此处只保留出处，没有转载 CSDN 正文。

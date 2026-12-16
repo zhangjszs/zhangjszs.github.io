@@ -6,6 +6,9 @@ const read = (file) => readFileSync(new URL(file, dist), 'utf8');
 const slugs = readdirSync(new URL('projects/', dist), { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())
 	.map(({ name }) => name);
+const notes = readdirSync(new URL('blog/', dist), { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.map(({ name }) => name);
 const files = [
 	'projects/index.html',
 	'blog/index.html',
@@ -14,6 +17,7 @@ const files = [
 	'resume/index.html',
 	'404.html',
 	...slugs.map((slug) => `projects/${slug}/index.html`),
+	...notes.map((slug) => `blog/${slug}/index.html`),
 ];
 for (const file of files) {
 	const html = read(file);
@@ -34,6 +38,20 @@ assert.match(read('projects/maze-solver/index.html'), /查看本站的历史记�
 assert.doesNotMatch(read('about/index.html'), /ghchart|待补充/);
 assert.match(read('resume/index.html'), /data-lang-btn="en"/);
 assert.match(read('rss.xml'), /<rss\b/);
+const blogIndex = read('blog/index.html');
+const feed = read('rss.xml');
+const archived = notes.filter((slug) => slug.startsWith('cnblogs-'));
+assert.ok(archived.length >= 26, '2023 archive should retain its 26 verified posts');
+assert.match(blogIndex, /旧文归档/);
+for (const slug of archived) {
+	const id = slug.slice('cnblogs-'.length);
+	const page = read(`blog/${slug}/index.html`);
+	assert.ok(blogIndex.includes(`href="/blog/${slug}/"`), slug);
+	assert.ok(feed.includes(`/blog/${slug}/`), slug);
+	assert.match(page, /<time datetime="2023-\d{2}-\d{2}"/, slug);
+	assert.ok(page.includes(`href="https://www.cnblogs.com/jszs0013/p/${id}.html"`), slug);
+}
+
 console.log(
 	`Single-column reading layout, canonical URLs, key project links and RSS verified across ${files.length} pages.`
 );
