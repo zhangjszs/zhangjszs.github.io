@@ -1,0 +1,311 @@
+<h2><span id="_0"></span></h2>
+<div>
+	<p id="main-toc"><strong>目录</strong></p>
+	<p><span>前言</span></p>
+	<p><span>一、auto是什么？</span></p>
+	<p><span>二、auto的相关规则</span></p>
+	<p><span>1.auto的使用规则</span></p>
+	<p><span>1.1auto关键字必须初始化：</span></p>
+	<p><span>1.2auto与const：</span></p>
+	<p><span>1.3引用类型的推导：</span></p>
+	<p><span>1.4自动类型推断发生在编译期：</span></p>
+	<p><span>1.5auto是一个占位符：</span></p>
+	<p><span>2Auto的推导规则</span></p>
+	<p><span>2.1初始化表达式不同类型的推导：</span></p>
+	<p><span>2.2auto与引用折叠：</span></p>
+	<p><span>2.3decltype(auto)：</span></p>
+	<p><span>2.4初始化表达式为lambda表达式：</span></p>
+	<p><span>3auto的'限制'</span></p>
+	<p><span>3.1无法用于非静态成员变量：</span></p>
+	<p><span>3.2不适用于函数参数和全局变量：</span></p>
+	<p><span>3.3初始化表达式必须明确类型：</span></p>
+	<p><span>3.4编译时类型推导：</span></p>
+	<p><span>三、自己总结平常用的多的</span></p>
+	<p><span>3.1 简化迭代器声明：</span></p>
+	<p><span>3.2 简化复杂类型声明：</span></p>
+	<p><span>3.3泛型编程：</span></p>
+	<p><span>3.4适用于复杂模板类型：</span></p>
+	<hr id="hr-toc" />
+</div>
+
+<hr />
+<h2><span id="_12"></span>前言</h2>
+<p>
+	<strong
+		>C++中的auto关键字是C++11标准中引入的一个新特性，旨在提高C++开发人员的开发效率和可读性。本文章将介绍auto关键字的用法,单纯作为笔记来使用,相关具体特性还需查阅官方.本文权当是自己的复习笔记了.注意，一下结论和编译器有关。</strong
+	>
+</p>
+
+<h2><span id="pandas_22"></span>一、<span> auto </span>是什么？</h2>
+<p>我先来拿一张图来总体的简单介绍下suto到底是什么.</p>
+<p>
+	<span class="archive-image-note"
+		>原图 1：第三方课件截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/131840270">查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p>
+	当在C++中使用<code>auto</code
+	><span> 关键字 </span
+	>时，它能够根据变量<span>初始化</span>的表达式自动推导出变量的类型。这样可以简化代码，提高可读性，同时还能让代码更加灵活，适用于不同类型的变量。<code>auto</code>关键字的使用在<span>
+		C++11 </span
+	>引入，之后的标准中也得到了进一步增强和扩展。
+</p>
+<p>
+	在C++中，变量声明通常需要显式指定其类型，例如<code>int</code>、<code>double</code>、<code>char</code>等。而使用<code>auto</code>关键字，可以让<span>
+		编译器 </span
+	>根据初始化<span>表达式</span>自动推断变量的类型，无需手动指定。这使得代码更简洁、易读，并且在改变初始化表达式时不需要手动更改类型，大大减少了编写代码的工作量。
+</p>
+<p>
+	<strong>简单来说</strong>:<span>C++11</span>引入了<code>auto</code>类型说明符，它允许在声明变量的时候根据变量<span>
+		初始化 </span
+	>表达式的类型自动为变量选择匹配的类型。通过使用<code>auto</code>，我们不需要手动指定变量的类型，而是让编译器来为我们推断变量的类型。
+</p>
+<h2><span id="_26"></span>二、<span>auto</span>的相关规则</h2>
+<h3><span id="1_27"></span>1.auto的使用规则</h3>
+<h4><code>1.1auto</code>关键字必须<strong>初始化</strong>：</h4>
+<p>
+	<strong
+		>在使用<code>auto</code>声明变量时，必须进行初始化，编译器通过初始化表达式推导出变量的类型。如果没有初始化，编译器无法确定变量的类型。</strong
+	>
+</p>
+<pre><code class="language-cpp">auto x = 42;   // 正确，编译器将推导x的类型为int
+auto y;        // 错误，没有进行初始化，编译器无法推导y的类型</code></pre>
+<h4><span id="2_41"></span>1.2<code>auto</code>与const：</h4>
+<p>
+	<s
+		><strong
+			>当使用<code>auto</code>进行类型推导时，const修饰符会被保留。如果初始化表达式是const的，推导出的变量也会是const。</strong
+		></s
+	>
+</p>
+<p><span>感谢</span><strong>@WRD_</strong>对于我的错误的指出。</p>
+<p>在实验后得知</p>
+<ol>
+	<li>
+		<strong><span>const修饰与它紧邻的类型，优先修饰其左边的类型。</span></strong>
+	</li>
+	<li>
+		<strong><span>auto在类型自动推导时，会在语法正确的前提下尽量少添加const。</span></strong>
+	</li>
+</ol>
+<p>这里分普通变量、引用、指针，三种情况分别讨论。</p>
+<ul>
+	<li>
+		<p><strong>对于普通变量，auto的推导结果会忽略const修饰符。简单实验</strong></p>
+	</li>
+</ul>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt;
+#include &lt;cxxabi.h&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+&#32;
+template &lt;typename T&gt;
+std::string type_name()
+{
+    int status;
+    std::unique_ptr&lt;char, void (*)(void *)&gt; res{
+        abi::__cxa_demangle(typeid(T).name(), nullptr, nullptr, &amp;status),
+        std::free};
+    std::string name = (status == 0) ? res.get() : typeid(T).name();
+    if (std::is_const_v&lt;std::remove_reference_t&lt;T&gt;&gt;)
+    {
+        name += " const";
+    }
+    return name;
+}
+&#32;
+int main()
+{
+    const int x = 0;
+    auto y = x;       // y -&gt; int 没有保留const
+    const auto z = x; // z -&gt; const int 额外增加了const
+&#32;
+    std::cout &lt;&lt; "x is of type: " &lt;&lt; type_name&lt;decltype(x)&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "y is of type: " &lt;&lt; type_name&lt;decltype(y)&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "z is of type: " &lt;&lt; type_name&lt;decltype(z)&gt;() &lt;&lt; std::endl;
+&#32;
+    return 0;
+}</code></pre>
+<p><strong>我们通过运行程序得知可以看到y的类型是int，忽略了const修饰。</strong></p>
+<p>
+	<img src="/assets/blog/csdn/131840270-2.png" alt="终端显示 x、y、z 推导出的类型" loading="lazy" decoding="async" />
+</p>
+
+<ul>
+	<li>
+		<p><strong>对于引用，auto的推导结果会保留const修饰符。</strong></p>
+	</li>
+</ul>
+<pre><code class="language-cpp">    const int x = 0;
+    auto &amp;y = x; // y的类型是 const int &amp; 保留了const
+&#32;
+    int a = 0;
+    auto &amp;b = a;       // b -&gt; int &amp;
+    const auto &amp;c = a; // c -&gt; const int &amp;</code></pre>
+<p><strong>可以看到，虽然a没有const修饰，但可以在变量c定义时额外增加const修饰。</strong></p>
+<ul>
+	<li>
+		<p><strong>对于指针，我们举一个最简单的例子：</strong></p>
+	</li>
+</ul>
+<pre><code class="language-cpp">int *a = 0;
+const int *b = 0;
+&#32;
+auto x = a; // x -&gt; int*
+auto y = b; // y -&gt; const int*</code></pre>
+<p><strong>可以看到，b的const修饰也保留到了y上。</strong></p>
+<p>经过上面三种情况的讨论，我们得到了结论：</p>
+<blockquote><p>用auto初始化的变量，普通变量的const修饰会忽略，而指针和引用的const修饰会保留。</p></blockquote>
+<h4>1.3引用类型的推导：</h4>
+<p>
+	<strong
+		>当使用<code>auto</code>声明引用类型变量时，需要显式使用<code>auto&amp;</code>或<code>auto&amp;&amp;</code>。<code>auto</code>默认推导出的是实际对象的类型，如果希望得到引用类型，需要使用引用修饰符。</strong
+	>
+</p>
+<pre><code class="language-cpp">int x = 42;
+auto&amp; ref_x = x;   // 引用类型的推导</code></pre>
+<h4>1.4自动类型推断发生在编译期：</h4>
+<p>
+	<strong
+		><code>auto</code
+		>关键字的类型推断是在编译期进行的，因此使用<code>auto</code>不会对程序的运行时效率造成影响。</strong
+	>
+</p>
+<h4>1.5<code>auto</code>是一个占位符：</h4>
+<p>
+	<strong
+		>在编译器期间，<code>auto</code>会被真正的类型所替代。这使得代码在编写时更加灵活，并且编译器会根据初始化表达。</strong
+	>
+</p>
+
+<h3>2Auto的推导规则</h3>
+<h4><code>2.1</code>初始化<span> 表达式 </span>不同类型的推导：</h4>
+<p>
+	<strong
+		>当使用<code>auto</code>声明的变量初始化表达式是不同类型的，推导出的变量类型将会是其公共基类。如果没有公共基类，则推导失败，编译器会报错。</strong
+	>
+</p>
+<pre><code class="language-cpp">class Base {};
+class Derived : public Base {};
+&#32;
+Base* ptr = new Derived();
+auto x = ptr;   // 推导为Base*类型</code></pre>
+<hr />
+<h4>2.2<code>auto</code>与引用折叠：</h4>
+<p>
+	<strong
+		>C++11引入了引用折叠规则，在使用<code>auto</code>声明引用类型时，如果初始化表达式是引用类型，那么推导出的变量类型也是引用类型。</strong
+	>
+</p>
+<pre><code class="language-cpp">int x = 42;
+auto&amp; ref_x = x;   // 推导为int&amp;</code></pre>
+<h4>2.3<code>decltype(auto)</code>：</h4>
+<p><strong>C++14引入了<code>decltype(auto)</code>，它用于推导函数返回类型，并保留引用类型</strong>。</p>
+<pre><code class="language-cpp">int x = 42;
+decltype(auto) getX() {
+    return x; // 推导为int&amp;
+}</code></pre>
+<h4>2.4初始化表达式为lambda表达式：</h4>
+<p>
+	<strong>当初始化表达式是一个lambda表达式时，<code>auto</code>会推导出与lambda表达式的返回类型相同的变量类型。</strong>
+</p>
+<pre><code class="language-cpp">auto func = [](int x) { return x * x; };&#32;
+//在上述例子中，func的类型将根据lambda表达式的返回类型进行推导。</code></pre>
+
+<p><strong>总之，auto的推导规则非常灵活，可以根据不同的目标对象类型推导出不同的类型。</strong></p>
+
+<h3>3auto的'限制'</h3>
+<h4>3.1无法用于非静态成员变量：</h4>
+<p><strong>auto关键字不能用于声明类的非静态成员变量，因为非静态成员变量必须在类定义时就确定类型。</strong></p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+&#32;
+class MyClass {
+public:
+    int x;
+    // auto y;   // 错误，auto不能用于非静态成员变量
+};
+&#32;
+int add(auto a, auto b) {   // 错误，auto不能用于函数参数
+    return a + b;
+}
+&#32;
+auto globalVar = 42;   // 错误，auto不能用于全局变量
+&#32;
+int main() {
+    int arr[] = {1, 2, 3, 4, 5};
+    auto sum = 0;   // 推导为int类型
+&#32;
+    for (auto num : arr) {
+        sum += num;
+    }
+&#32;
+    std::cout &lt;&lt; sum &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p>
+	<strong
+		>在这个示例中，我们尝试在类的非静态成员变量、函数参数以及全局变量的声明中使用auto关键字，但这是不被允许的。同时，我们在局部变量的声明中使用了auto，它可以正常推导为int类型。输出结果将是：15。</strong
+	>
+</p>
+<h4>3.2不适用于函数参数和<span> 全局变量 </span>：</h4>
+<p><strong>auto关键字只能在局部变量的声明中使用，不能用于函数参数和全局变量的声明。</strong></p>
+<h4>3.3初始化表达式必须明确类型：</h4>
+<p>
+	<strong
+		>初始化表达式必须是能够明确推导出类型的，如果初始化表达式是表达式模板或需要运行时计算的，将无法使用auto。</strong
+	>
+</p>
+<h4>3.4编译时类型推导：</h4>
+<p>
+	<strong>auto关键字的类型推导是在编译时进行的，而不是在运行时。因此，编译器必须能够在编译阶段确定变量的类型。</strong>
+</p>
+<h2><strong>三</strong>、<strong>自己总结平常用的多的</strong></h2>
+<h4>3.1 简化迭代器声明：</h4>
+<p>
+	<strong
+		>使用<code>auto</code>关键字可以在迭代容器时，让编译器自动推导迭代器的类型，从而避免了手动书写复杂的迭代器声明。例如：</strong
+	>
+</p>
+<pre><code class="language-cpp">std::vector&lt;int&gt; numbers = {1, 2, 3, 4, 5};
+for (auto it = numbers.begin(); it != numbers.end(); ++it) {
+    // 使用it进行迭代操作
+}</code></pre>
+<h4>3.2 简化复杂类型声明：</h4>
+<p>
+	<strong
+		>在涉及复杂类型的场景中，<code>auto</code>关键字可以显著简化代码。例如，处理复杂的迭代器类型或嵌套的容器类型。</strong
+	>
+</p>
+<pre><code class="language-cpp">std::map&lt;int, std::vector&lt;std::string&gt;&gt; data;
+// 复杂类型声明
+std::map&lt;int, std::vector&lt;std::string&gt;&gt;::iterator it = data.begin();
+&#32;
+// 使用auto简化类型声明
+auto it = data.begin();</code></pre>
+<h4>3.3泛型编程：</h4>
+<p>
+	<strong
+		><code>auto</code
+		>在泛型编程中非常有用，特别是在处理复杂的模板类型时，它使得代码更加通用且不受特定类型的限制。</strong
+	>
+</p>
+<pre><code class="language-cpp">template &lt;typename T, typename U&gt;
+auto multiply(T a, U b) -&gt; decltype(a * b) {
+    return a * b;
+}</code></pre>
+<p>ps 上面这个我也不是满会用 www</p>
+<h4>3.4适用于复杂模板类型：</h4>
+<p>
+	<strong
+		>在处理模板类型时，<code>auto</code>可以让代码更加简洁清晰，特别是在涉及C++11之后的新特性如<code>decltype</code>和<code>std::result_of</code>时。</strong
+	>
+</p>
+<pre><code class="language-cpp">template &lt;typename T&gt;
+auto getValue(T container, size_t index) -&gt; decltype(container[index]) {
+    return container[index];
+}</code></pre>
+<p>
+	<span><strong>学习c++道阻且长啊</strong></span>
+</p>

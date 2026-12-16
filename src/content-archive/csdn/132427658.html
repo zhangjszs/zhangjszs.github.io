@@ -1,0 +1,32 @@
+<h2><span id="_0"></span>问题场景：</h2>
+<p><span>重装系统</span>碰到的依赖项问题</p>
+<hr />
+<h2><span id="_7"></span>问题描述</h2>
+<p>
+	是因为缺少相应的驱动或依赖库。Velodyne 是<span> 激光雷达 </span
+	>品牌，可能需要<span>下载</span>与该品牌激光雷达相关的驱动和软件包。
+</p>
+<p>
+	<span class="archive-image-note"
+		>原图 1：含本机路径的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132427658"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	><code> </code>
+</p>
+<hr />
+<p> </p>
+<h2><span id="_30"></span><span>解决方案</span>：</h2>
+<pre><code class="language-bash">sudo apt-get update
+sudo apt-get install ros-&lt;ros-distro&gt;-velodyne-pointcloud</code></pre>
+<p>
+	将 <code>&lt;ros-distro&gt;</code> 替换为您正在使用的 <span>ROS</span> 版本代号，比如 "melodic"、"noetic"
+	等。执行上述命令后，ROS 将会下载并安装 "velodyne_pointcloud" 软件包以及其相关依赖项。
+</p>
+<p>
+	<span class="archive-image-note"
+		>原图 2：含本机路径的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132427658"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p> 后续在编译代码，结果成功。</p>

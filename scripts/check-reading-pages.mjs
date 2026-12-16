@@ -94,3 +94,32 @@ for (const slug of archived) {
 console.log(
 	`Single-column reading layout, canonical URLs, key project links and RSS verified across ${files.length} pages.`
 );
+
+const csdnArchive = {
+	131615809: [6, 2, 0, 0],
+	131840270: [14, 1, 1, 0],
+	131876383: [18, 0, 0, 0],
+	132427658: [1, 0, 2, 0],
+	132591446: [4, 0, 5, 0],
+	133445337: [0, 0, 3, 0],
+	136062305: [11, 1, 1, 0],
+	144224970: [1, 3, 3, 39],
+	144721085: [2, 2, 11, 17],
+};
+for (const [id, [code, localImages, imageNotes, formulas]] of Object.entries(csdnArchive)) {
+	const slug = `csdn-${id}`;
+	const page = read(`blog/${slug}/index.html`);
+	const raw = readFileSync(new URL(`../src/content-archive/csdn/${id}.html`, import.meta.url), 'utf8');
+	assert.ok(blogIndex.includes(`href="/blog/${slug}/"`), slug);
+	assert.ok(feed.includes(`/blog/${slug}/`), slug);
+	assert.match(page, /<time datetime="202[34]-\d{2}-\d{2}"/, slug);
+	assert.ok(page.includes(`href="https://blog.csdn.net/zcw_jszs/article/details/${id}"`), slug);
+	assert.equal([...page.matchAll(/<pre\b/g)].length, code, `${slug}: code blocks`);
+	assert.equal([...page.matchAll(/<math\b/g)].length, formulas, `${slug}: formulas`);
+	assert.equal([...raw.matchAll(/class="archive-image-note"/g)].length, imageNotes, `${slug}: image notes`);
+	const images = [...page.matchAll(/<img\b[^>]*src="(\/assets\/blog\/csdn\/[^"]+)"/g)];
+	assert.equal(images.length, localImages, `${slug}: local images`);
+	for (const [, src] of images) assert.ok(readFileSync(new URL(src.slice(1), dist)).length, src);
+	assert.doesNotMatch(raw, /<(?:script|style|iframe|object|embed|form)\b|<(?:img|a)\b[^>]*\son\w+=/i, slug);
+}
+console.log('CSDN archive paths, original links, code blocks, local images and formulas verified.');

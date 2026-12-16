@@ -1,0 +1,147 @@
+<blockquote></blockquote>
+<p id="main-toc"><strong>目录</strong></p>
+<p><span>前言</span></p>
+<p><span>一、点云 是什么？</span></p>
+<p><span>二、使用步骤</span></p>
+<p><span>1.下载库</span></p>
+<p><span>2.导入相关的库</span></p>
+<p><span>3.对点云进行处理和处理数据</span></p>
+<p><span>总结</span></p>
+<hr id="hr-toc" />
+<p><strong>前言</strong></p>
+<p>
+	本博客记录新手处理点云的过程。点云是由三维空间中的离散点构成的<span> 数据集 </span
+	>，常用于描述物体的三维形状和结构。我将使用开源工具如<span>Open3D</span>、NumPy和Matplotlib来读取、处理和可视化点云数据。
+</p>
+<hr />
+<h2><span id="pandas_16"></span>一、点云 是什么？</h2>
+<p>
+	点云（Point Cloud）是由三维空间中的离散点集合构成的数据形式。它是通过使用激<span> 光 </span
+	>扫描仪、摄像机或其他<span>传感器</span>采集物体表面上的点的位置信息而生成的。每个点在三维空间中具有X、Y和Z坐标，以及可能的颜色信息和其他属性。点云数据通常用于描述和表示物体的形状、表面细节和几何结构。
+</p>
+<hr />
+<h2><span id="_19"></span>二、使用步骤</h2>
+<h3><span id="1_20"></span>1.下载库</h3>
+<ol>
+	<li>
+		<p>使用pip安装： 打开终端或命令提示符，并运行以下命令来安装库（以Open3D为例）：</p>
+		<pre><code class="language-bash">pip install open3d
+</code></pre>
+	</li>
+	<li>
+		<p>
+			使用conda安装： 如果您使用Anaconda环境，可以打开终端或Anaconda Prompt，并运行以下命令来安装库（以Open3D为例）：
+		</p>
+		<pre><code class="language-bash">conda install -c open3d-admin open3d</code></pre>
+		<p>下面还需要numpy库和matplotlib库，和上面操作一样</p>
+	</li>
+</ol>
+<h3>2.导入相关的库</h3>
+<pre><code class="language-python">import open3d as o3d
+import numpy as np
+import matplotlib.pyplot as plt</code></pre>
+<h3><span id="2_34"></span>3.对点云进行处理和处理数据</h3>
+<p>完整代码如下</p>
+<pre><code class="language-python">def voxel_filter(input_cloud):
+    voxel_size = 0.05
+    output_cloud = input_cloud.voxel_down_sample(voxel_size)
+    return output_cloud
+&#32;
+path = "D:\\huatfsacthings\\1662794062.493068000.pcd"
+&#32;
+# Read the original point cloud file
+cloud1 = o3d.io.read_point_cloud(path)
+print(cloud1)
+&#32;
+# Perform point cloud filtering
+cloud2 = voxel_filter(cloud1)
+print(cloud2)
+&#32;
+# Get the point cloud coordinates
+points1 = np.asarray(cloud1.points)
+points2 = np.asarray(cloud2.points)
+&#32;
+# Create a figure window and subplots
+fig, axs = plt.subplots(1, 2, figsize=(10, 5), subplot_kw={'projection': '3d'})
+&#32;
+# Plot the original point cloud
+axs[0].scatter(points1[:, 0], points1[:, 1], points1[:, 2], c='r', marker='o', s=1)
+axs[0].set_xlabel('X')
+axs[0].set_ylabel('Y')
+axs[0].set_zlabel('Z')
+axs[0].set_title('Original Point Cloud')
+axs[0].text2D(0.05, 0.95, f'Points: {points1.shape[0]}', transform=axs[0].transAxes)
+&#32;
+# Plot the processed point cloud
+axs[1].scatter(points2[:, 0], points2[:, 1], points2[:, 2], c='b', marker='o', s=1)
+axs[1].set_xlabel('X')
+axs[1].set_ylabel('Y')
+axs[1].set_zlabel('Z')
+axs[1].set_title('Processed Point Cloud')
+axs[1].text2D(0.05, 0.95, f'Points: {points2.shape[0]}', transform=axs[1].transAxes)
+&#32;
+# Adjust the spacing between subplots
+plt.tight_layout()
+&#32;
+# Display the figure
+plt.show()</code></pre>
+<p>效果图：</p>
+<div>
+	<figure>
+		<img src="/assets/blog/csdn/131615809-1.png" alt="两个三维点云散点图的可视化对比" loading="lazy" decoding="async" />
+		<figcaption>简单对比图</figcaption>
+	</figure>
+</div>
+
+<p>简单进行滤波后的结果，后续会进行地面分割。</p>
+<p>还可以控制点云的一些性质</p>
+<pre><code class="language-python"># 绘制原始点云，颜色为蓝色，大小为1，透明度为0.8，形状为圆形
+ax.scatter(points1[:, 0], points1[:, 1], points1[:, 2], c='b', marker='o', s=0.1, alpha=0.8)</code></pre>
+
+<hr />
+<p>还可以使用open3d进行<span>可视化</span></p>
+<p>例如：</p>
+<pre><code class="language-python">import open3d as o3d
+&#32;
+def voxel_filter(input_cloud):
+    voxel_size = 0.05
+    output_cloud = input_cloud.voxel_down_sample(voxel_size)
+    return output_cloud
+&#32;
+cloud1 = o3d.io.read_point_cloud(r"D:\huatfsacthings\1662794062.493068000.pcd")
+cloud2 = voxel_filter(cloud1)
+#创建第一个可视化窗口，显示原始点云
+vis1 = o3d.visualization.Visualizer()
+vis1.create_window()
+vis1.add_geometry(cloud1)
+vis1.get_render_option().point_size = 2.0
+vis1.get_view_control().set_lookat([0, 0, 0])
+vis1.get_view_control().set_zoom(0.5)
+vis1.get_render_option().background_color = [0, 0, 0]  # 设置为黑色
+print(cloud1)
+vis1.run()
+vis1.destroy_window()
+&#32;
+#创建第二个可视化窗口，显示滤波后的点云
+vis2 = o3d.visualization.Visualizer()
+vis2.create_window()
+vis2.add_geometry(cloud2)
+vis2.get_render_option().point_size = 2.0
+vis2.get_view_control().set_lookat([0, 0, 0])
+vis2.get_view_control().set_zoom(0.5)
+vis2.get_render_option().background_color = [0, 0, 0]  # 设置为黑色
+print(cloud2)
+vis2.run()
+vis2.destroy_window()
+&#32;
+&#32;
+ </code></pre>
+<p><img src="/assets/blog/csdn/131615809-2.png" alt="深色背景中的点云可视化结果" loading="lazy" decoding="async" /></p>
+<p>效果感觉，没那么好。</p>
+<hr />
+<p>更多的资料请查阅<a href="https://matplotlib.org/stable/tutorials/introductory/index.html">官方说明</a></p>
+<hr />
+<h2><span id="_45"></span>总结</h2>
+<p>
+	希望本篇博客为您提供了入门点云处理的基础知识和启发，并帮助您在点云数据的处理和分析中取得进展。点云处理领域有着广阔的发展前景，期待您在这个领域中取得更多的成就。
+</p>

@@ -1,0 +1,1122 @@
+<h2 id="seo-anchor-144224970-0"><span id="1__0"></span>1. 引言</h2>
+<h2 id="seo-anchor-144224970-1"><span id="_1"></span>网络拥塞控制的重要性</h2>
+<p>
+	网络拥塞控制是计算机网络中的关键技术，用于确保数据能高效地传输。在网络中，当流量过大时会导致拥塞，进而造成<span>数据包</span>的丢失、延迟增加，甚至网络中断。拥塞控制机制的核心在于如何及时发现并处理拥塞情况，从而维持网络的稳定性和服务质量。有效的拥塞控制对减少网络延迟、提高<span>
+		吞吐量 </span
+	>以及提升用户体验至关重要。
+</p>
+<h3 id="seo-anchor-144224970-2"><span id="RED_5"></span>RED算法的目的</h3>
+<p>
+	<strong>RED（Random Early Detection）算法</strong
+	>的设计目的是在网络接近拥塞时，通过<strong>提前随机丢弃数据包</strong>来缓解网络压力，避免出现突发拥塞。传统的拥塞控制方法通常在网络完全拥塞后才开始丢弃数据包，而RED则试图在拥塞发生之前就进行干预。通过丢弃一部分数据包，RED算法能够让发送方感知到网络的拥塞情况，并主动减慢数据发送速率，从而提高整个网络的性能和稳定性。
+</p>
+<h2 id="seo-anchor-144224970-3"><span id="2__9"></span>2. 基本概念</h2>
+<h2 id="seo-anchor-144224970-4"><span id="_11"></span>队列管理</h2>
+<p>
+	在计算机网络中，<strong>队列管理</strong>是控制和管理数据包如何在路由器或交换机的缓冲区中排队的过程。由于网络资源有限，不能同时处理过多的数据包，因此需要一个队列来临时存储过多的数据包，确保网络能高效运转。队列管理的主要目的是在资源紧张时合理分配带宽，确保重要数据优先传输，减小延迟，减少数据包丢失。
+</p>
+<h3 id="seo-anchor-144224970-5"><span id="_15"></span>拥塞控制</h3>
+<p>
+	<strong>拥塞控制</strong
+	>是指在网络出现拥塞时，通过调节流量来降低网络负载的技术，确保数据包能顺利传输，维持网络稳定性。拥塞控制分为<strong>被动拥塞控制</strong>和<strong>主动拥塞控制</strong>：
+</p>
+<h4 id="seo-anchor-144224970-6"><span id="_19"></span>被动拥塞控制</h4>
+<p>
+	被动拥塞控制是传统的拥塞控制方法，通常在网络已发生拥塞时才开始处理。例如，<span>TCP</span>中的“丢包信号”机制会在数据包被丢弃后，发送方通过超时或重复确认的方式检测到拥塞，从而减慢数据发送速率。这种方法虽然简单，但在高流量时可能导致较高的丢包率和网络延迟。
+</p>
+<h4 id="seo-anchor-144224970-7"><span id="_23"></span>主动拥塞控制</h4>
+<p>
+	主动拥塞控制则在拥塞发生前就主动进行干预。通过监测网络负载情况，主动丢弃部分数据包，使发送方察觉到网络即将拥塞，并提前减缓流量，避免拥塞情况进一步加剧。RED算法就是一种典型的主动拥塞控制方法，通过在网络负载增加时随机丢弃数据包，让发送方感知网络状况并调整传输速率，从而提高网络的整体性能。
+</p>
+<h4 id="seo-anchor-144224970-8"><span id="RED_27"></span>RED算法的工作原理</h4>
+<h5 id="seo-anchor-144224970-9"><span id="_29"></span>平均队列长度计算</h5>
+<p>
+	在RED算法中，平均队列长度是检测网络拥塞的关键指标。通常通过<strong>指数加权平均</strong>方法来计算，它考虑了队列长度的历史数据，使其对瞬时变化不敏感。具体公式如下：<br />
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><mi>a</mi><mi>v</mi><mi>g</mi><mi>q</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi
+					><mo stretchy="false">)</mo><mo>×</mo><mi>a</mi><mi>v</mi><mi>g</mi><mi>q</mi><mo>+</mo><mi>w</mi><mo>×</mo
+					><mi>c</mi><mi>u</mi><mi>r</mi><mi>r</mi><mi>q</mi><msub><mtext>avg</mtext><mi>q</mi></msub
+					><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mo>×</mo
+					><msub><mtext>avg</mtext><mi>q</mi></msub
+					><mo>+</mo><mi>w</mi><mo>×</mo><msub><mtext>curr</mtext><mi>q</mi></msub></mrow
+				><annotation encoding="application/x-tex"
+					>avgq=(1−w)×avgq+w×currq \text&#123;avg&#125;_q = (1 - w) \times \text&#123;avg&#125;_q + w \times
+					\text&#123;curr&#125;_q</annotation
+				></semantics
+			></math
+		></span
+	><br />
+	其中：
+</p>
+<ul>
+	<li>avgq 是当前计算得到的平均队列长度，</li>
+	<li>w 是<strong>平滑因子</strong>，</li>
+	<li>currq 是当前队列长度。</li>
+</ul>
+<h6 id="seo-anchor-144224970-10"><span id="_38"></span>平滑因子的作用</h6>
+<p>
+	平滑因子 w 决定了当前队列长度对平均值的影响大小。较大的 w
+	会使平均队列长度更敏感于当前队列长度的波动，适合检测快速的拥塞变化；较小的 w
+	则更关注历史信息，使平均值变化平缓，从而过滤掉短期的突发流量。选择合适的 w
+	值可以使RED在不同网络环境中更为有效地检测拥塞。
+</p>
+<h5 id="seo-anchor-144224970-11"><span id="_41"></span>阈值设定</h5>
+<p>RED算法设定两个关键的队列长度阈值：<strong>最小阈值（MinTh）<strong>和</strong>最大阈值（MaxTh）</strong>。</p>
+<ul>
+	<li>
+		<strong>最小阈值（MinTh）</strong>：当平均队列长度低于 MinTh 时，说明网络处于较轻负载状态，不会丢弃任何数据包。
+	</li>
+	<li>
+		<strong>最大阈值（MaxTh）</strong>：当平均队列长度超过 MaxTh
+		时，表明网络接近或已经进入拥塞状态，此时会丢弃所有新到的数据包，以降低网络负载。
+	</li>
+</ul>
+<p>MinTh 和 MaxTh 之间的区域是拥塞控制的关键范围，在该区间内，丢包概率会随平均队列长度的增大而增加。</p>
+<h5 id="seo-anchor-144224970-12"><span id="_48"></span>丢包概率</h5>
+<p>
+	当平均队列长度介于 MinTh 和 MaxTh 之间时，RED会根据队列长度动态调整丢包概率，以控制流量。具体丢包概率公式为：<br />
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><mi>P</mi><mi>d</mi><mi>r</mi><mi>o</mi><mi>p</mi><mo>=</mo><mi>P</mi><mi>m</mi><mi>a</mi><mi>x</mi><mo>×</mo
+					><mi>a</mi><mi>v</mi><mi>g</mi><mi>q</mi><mo>−</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>T</mi><mi>h</mi><mi>M</mi
+					><mi>a</mi><mi>x</mi><mi>T</mi><mi>h</mi><mo>−</mo><mi>M</mi><mi>i</mi><mi>n</mi><mi>T</mi><mi>h</mi
+					><msub><mi>P</mi><mtext>drop</mtext></msub
+					><mo>=</mo><msub><mi>P</mi><mtext>max</mtext></msub
+					><mo>×</mo
+					><mfrac
+						><mrow
+							><msub><mtext>avg</mtext><mi>q</mi></msub
+							><mo>−</mo><mtext>MinTh</mtext></mrow
+						><mrow><mtext>MaxTh</mtext><mo>−</mo><mtext>MinTh</mtext></mrow></mfrac
+					></mrow
+				><annotation encoding="application/x-tex"
+					>Pdrop=Pmax×avgq−MinThMaxTh−MinTh P_&#123;\text&#123;drop&#125;&#125; = P_&#123;\text&#123;max&#125;&#125;
+					\times \frac&#123;\text&#123;avg&#125;_q - \text&#123;MinTh&#125;&#125;&#123;\text&#123;MaxTh&#125; -
+					\text&#123;MinTh&#125;&#125;</annotation
+				></semantics
+			></math
+		></span
+	><br />
+	其中 Pmax 是设定的最大丢包概率。当平均队列长度越接近 MaxTh，丢包概率越高，达到 MaxTh 时丢包概率为
+	Pmax。这种丢包概率的<span> 线性 </span>增长特性帮助RED在拥塞程度增加时逐渐提高丢包概率，避免突发的流量控制操作。
+</p>
+<h5 id="seo-anchor-144224970-13"><span id="_54"></span>具体流程</h5>
+<p>当数据包到达时，RED算法的处理步骤如下：</p>
+<ol>
+	<li>检查当前队列的平均长度。</li>
+	<li>根据平均队列长度和设定的阈值（MinTh 和 MaxTh），计算丢包概率。</li>
+	<li>
+		使用随机数生成器生成一个随机数，如果该随机数小于计算出的丢包概率，则丢弃该数据包；否则，将该数据包放入队列中。
+	</li>
+	<li>
+		更新平均队列长度，以反映新到达的数据包对队列长度的影响。<br />
+		这个流程确保了在网络负载逐渐增加时，RED算法能够提前响应，通过丢弃部分数据包来避免网络拥塞。
+	</li>
+</ol>
+<p>当有数据包到达时，RED算法的处理步骤如下：</p>
+<ol>
+	<li><strong>计算平均队列长度</strong>：根据当前队列长度和历史数据，使用平滑因子计算得到最新的平均队列长度。</li>
+	<li>
+		<strong>检查平均队列长度</strong>：
+		<ul>
+			<li>如果平均队列长度低于 MinTh，不丢弃数据包，直接放入队列。</li>
+			<li>如果平均队列长度超过 MaxTh，丢弃数据包。</li>
+			<li>如果平均队列长度介于 MinTh 和 MaxTh 之间，进入下一步。</li>
+		</ul>
+	</li>
+	<li>
+		<strong>计算丢包概率</strong>：根据队列长度和设定的最大丢包概率
+		<span class="archive-formula-block"
+			><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+				><semantics
+					><mrow
+						><mi>P</mi><mi>m</mi><mi>a</mi><mi>x</mi><msub><mi>P</mi><mtext>max</mtext></msub
+						><mi>P</mi><mi>m</mi><mi>a</mi><mi>x</mi><mtext>​</mtext></mrow
+					><annotation encoding="application/x-tex">PmaxP_&#123;\text&#123;max&#125;&#125;Pmax​</annotation></semantics
+				></math
+			></span
+		>
+		计算动态丢包概率。
+	</li>
+	<li>
+		<strong>决定是否丢弃数据包</strong
+		>：根据计算得到的丢包概率，随机决定是否丢弃当前数据包。如果丢弃，则反馈给发送方；否则，将数据包放入队列。
+	</li>
+</ol>
+<p>
+	RED通过逐步增加丢包概率，让发送方感知网络状况，并通过拥塞反馈机制减少发送速率，从而在拥塞初期缓解压力，避免网络全面拥塞。<br />
+	4. RED算法的优势<br />
+	避免全局同步现象：解释如何通过随机丢包避免多个TCP连接同时减少发送窗口大小的情况。<br />
+	提高网络利用率：说明RED如何通过维持队列在一个合理水平上，提高链路利用率。<br />
+	减少延迟：解释RED如何通过及时丢弃数据包减少整体网络延迟。
+</p>
+<h4 id="seo-anchor-144224970-14"><span id="RED_77"></span>RED算法的优势</h4>
+<p>
+	RED算法通过在拥塞发生前主动丢弃部分数据包，有效缓解了网络中的拥塞压力。它在避免全局同步现象、提高网络利用率和减少延迟方面具有显著优势。
+</p>
+<h5 id="seo-anchor-144224970-15"><span id="1__81"></span>1. 避免全局同步现象</h5>
+<p>
+	<strong>全局同步现象</strong
+	>是指在网络发生拥塞时，多个TCP连接几乎同时检测到数据包丢失，从而同步减少发送窗口大小。这种现象会导致<span>
+		网络流 </span
+	>量剧烈波动，影响网络的稳定性和利用率。RED算法通过<strong>随机丢包</strong>的方式有效地缓解了全局同步问题：
+</p>
+<ul>
+	<li>
+		RED根据平均队列长度动态调整丢包概率，而不是等到完全拥塞时才丢弃数据包。因此，不同TCP连接在不同时间点收到拥塞反馈。
+	</li>
+	<li>随机丢包导致不同的TCP连接在不同时间受到影响，避免了多个连接同步减小发送窗口的情况。</li>
+</ul>
+<p>这种方式有效防止了网络中的突发流量波动，提高了网络的平稳性。</p>
+<h5 id="seo-anchor-144224970-16"><span id="2__90"></span>2. 提高网络利用率</h5>
+<p>
+	RED通过<strong>维持队列在合理的长度区间</strong>来提高链路利用率。传统的拥塞控制算法在队列满载后才开始丢弃数据包，而RED提前监测并逐步控制队列长度：
+</p>
+<ul>
+	<li>当队列长度在 MinTh 和 MaxTh 之间时，RED开始以较低概率丢弃数据包，从而抑制流量增长，避免队列完全拥塞。</li>
+	<li>通过控制队列在适当长度区间内，RED能够减少空闲带宽的浪费，使链路资源得到更充分的利用。</li>
+</ul>
+<p>这种方式让网络资源能够保持高效的使用状态，显著提升了网络的吞吐量和整体利用率。</p>
+<h5 id="seo-anchor-144224970-17"><span id="3__99"></span>3. 减少延迟</h5>
+<p>RED通过<strong>及时丢弃数据包</strong>来减少网络的整体延迟：</p>
+<ul>
+	<li>
+		在队列长度刚开始增长时，RED便通过丢弃一部分数据包，让发送方感知到潜在的拥塞情况，减少发送速率，从而控制了队列的长度。
+	</li>
+	<li>这种控制方式减少了队列中等待传输的数据包数量，使得数据包更快地被处理和传输，降低了队列积压带来的传输延迟。</li>
+</ul>
+<p>
+	通过提前丢弃数据包避免队列的完全拥塞，RED使数据包可以更快地通过路由节点，从而减少了端到端的传输延迟，提升了用户的体验。
+</p>
+<h2 id="seo-anchor-144224970-18"><span id="3_red__108"></span>3. red 算法参数设置</h2>
+<h3 id="seo-anchor-144224970-19"><span id="red_109"></span>red伪代码</h3>
+<p>
+	<span class="archive-image-note"
+		>原图 1：来源未核实的课程幻灯片，<a href="https://blog.csdn.net/zcw_jszs/article/details/144224970"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<h4 id="seo-anchor-144224970-20"><span id="_111"></span>详细解释</h4>
+<ol>
+	<li>
+		<strong>计算平均队列长度</strong>：
+		<ul>
+			<li>
+				当数据包到达时，首先计算当前的平均队列长度 <code>avg</code>。这通常使用一个加权平均公式来实现：<span
+					class="archive-formula-block"
+					><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+						><semantics
+							><mrow
+								><mi>a</mi><mi>v</mi><mi>g</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi
+								><mi>q</mi><mo stretchy="false">)</mo><mo>×</mo><mi>a</mi><mi>v</mi><mi>g</mi><mi>o</mi><mi>l</mi
+								><mi>d</mi><mo>+</mo><mi>w</mi><mi>q</mi><mo>×</mo><mi>c</mi><mi>u</mi><mi>r</mi><mi>r</mi><mi>e</mi
+								><mi>n</mi><msub><mi>t</mi><mi>q</mi></msub
+								><mi>u</mi><mi>e</mi><mi>u</mi><msub><mi>e</mi><mi>l</mi></msub
+								><mi>e</mi><mi>n</mi><mi>g</mi><mi>t</mi><mi>h</mi><mi>a</mi><mi>v</mi><mi>g</mi></mrow
+							><annotation encoding="application/x-tex"
+								>avg=(1−wq)×avgold+wq×current_queue_lengthavg</annotation
+							></semantics
+						></math
+					></span
+				>- 其中，<code>wq</code> 是一个加权因子，通常是一个小于1的小数，用于平衡新旧队列长度的影响。
+			</li>
+		</ul>
+	</li>
+	<li>
+		<strong>阈值判断</strong>：
+		<ul>
+			<li>
+				如果 <code>minth ≤ avg &lt; maxth</code>：
+				<ul>
+					<li>
+						计算丢弃或标记概率 <code>pa</code>。这个概率通常是一个线性函数，随着 <code>avg</code> 增大而增大，直到达到
+						<code>pmax</code>。<span class="archive-formula-block"
+							><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+								><semantics
+									><mrow
+										><mi>p</mi><mi>a</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mi>v</mi><mi>g</mi><mo>−</mo
+										><mi>m</mi><mi>i</mi><mi>n</mi><mi>t</mi><mi>h</mi><mo stretchy="false">)</mo
+										><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mi>m</mi><mi>a</mi><mi>x</mi><mi>t</mi
+										><mi>h</mi><mo>−</mo><mi>m</mi><mi>i</mi><mi>n</mi><mi>t</mi><mi>h</mi><mo stretchy="false">)</mo
+										><mo>×</mo><mi>p</mi><mi>m</mi><mi>a</mi><mi>x</mi><mi>p</mi><mi>a</mi></mrow
+									><annotation encoding="application/x-tex">pa=(avg−minth)/(maxth−minth)×pmaxpa</annotation></semantics
+								></math
+							></span
+						>- 以概率 <code>pa</code> 标记到达的数据包。标记数据包意味着在数据包头部设置一个拥塞指示位（ECN位）。
+					</li>
+				</ul>
+			</li>
+			<li>
+				如果 <code>maxth ≤ avg</code>：
+				<ul>
+					<li>直接标记到达的数据包。此时，队列长度已经超过最大阈值，路由器需要立即采取措施缓解拥塞。</li>
+				</ul>
+			</li>
+		</ul>
+	</li>
+</ol>
+<h3 id="seo-anchor-144224970-21"><span id="red__papb_120"></span>red 参数 pa&amp;pb</h3>
+<p>
+	<span class="archive-image-note"
+		>原图 2：来源未核实的课程幻灯片，<a href="https://blog.csdn.net/zcw_jszs/article/details/144224970"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<h5 id="seo-anchor-144224970-22"><span id="_122"></span>公式解释</h5>
+<p>
+	公式 [1]:<br />
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><msub><mi>p</mi><mi>b</mi></msub
+					><mo>=</mo><mtext>maxp</mtext><mo>×</mo
+					><mfrac
+						><mrow
+							><mo stretchy="false">(</mo><mtext>avg</mtext><mo>−</mo><mtext>minth</mtext
+							><mo stretchy="false">)</mo></mrow
+						><mrow
+							><mo stretchy="false">(</mo><mtext>maxth</mtext><mo>−</mo><mtext>minth</mtext
+							><mo stretchy="false">)</mo></mrow
+						></mfrac
+					></mrow
+				><annotation encoding="application/x-tex"
+					>p_b = \text&#123;maxp&#125; \times \frac&#123;(\text&#123;avg&#125; -
+					\text&#123;minth&#125;)&#125;&#123;(\text&#123;maxth&#125; - \text&#123;minth&#125;)&#125;</annotation
+				></semantics
+			></math
+		></span
+	>-$ p_b $ 是基础丢包概率
+</p>
+<ul>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>maxp</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;maxp&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是最大丢包概率
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;avg&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是当前平均队列长度
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>minth</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;minth&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是最小阈值
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>maxth</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;maxth&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是最大阈值
+	</li>
+</ul>
+<p>这个公式的含义是:</p>
+<ul>
+	<li>
+		当平均队列长度 (<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;avg&#125;</annotation></semantics
+				></math
+			></span
+		>) 在
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>minth</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;minth&#125;</annotation></semantics
+				></math
+			></span
+		>
+		和
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>maxth</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;maxth&#125;</annotation></semantics
+				></math
+			></span
+		>
+		之间时，丢包概率随队列长度线性增加。
+	</li>
+	<li>
+		如果
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext><mo>=</mo><mtext>minth</mtext></mrow
+					><annotation encoding="application/x-tex"
+						>\text&#123;avg&#125; = \text&#123;minth&#125;</annotation
+					></semantics
+				></math
+			></span
+		>，则
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>b</mi></msub
+						><mo>=</mo><mn>0</mn></mrow
+					><annotation encoding="application/x-tex">p_b = 0</annotation></semantics
+				></math
+			></span
+		>，表示没有数据包被丢弃。
+	</li>
+	<li>
+		如果
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext><mo>=</mo><mtext>maxth</mtext></mrow
+					><annotation encoding="application/x-tex"
+						>\text&#123;avg&#125; = \text&#123;maxth&#125;</annotation
+					></semantics
+				></math
+			></span
+		>，则
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>b</mi></msub
+						><mo>=</mo><mtext>maxp</mtext></mrow
+					><annotation encoding="application/x-tex">p_b = \text&#123;maxp&#125;</annotation></semantics
+				></math
+			></span
+		>，表示所有新到达的数据包都有最大丢包概率的几率被丢弃。
+	</li>
+</ul>
+<p>
+	这个线性关系确保了在队列长度从最小阈值增长到最大阈值的过程中，RED算法能够平滑地增加丢包概率，从而有效地控制网络流量，避免拥塞的发生。
+</p>
+<p>
+	<img
+		src="/assets/blog/csdn/144224970-3.png"
+		alt="平均队列长度从最小阈值到最大阈值时，丢包概率由零逐步增加"
+		loading="lazy"
+		decoding="async"
+	/>
+</p>
+<h5 id="seo-anchor-144224970-23"><span id="_138"></span>公式调整</h5>
+<p>
+	公式 [1.a]:<br />
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><msub><mi>p</mi><mi>b</mi></msub
+					><mo>=</mo><msub><mi>p</mi><mi>b</mi></msub
+					><mo>×</mo><mfrac><mtext>PacketSize</mtext><mtext>MaxPacketSize</mtext></mfrac></mrow
+				><annotation encoding="application/x-tex"
+					>p_b = p_b \times
+					\frac&#123;\text&#123;PacketSize&#125;&#125;&#123;\text&#123;MaxPacketSize&#125;&#125;</annotation
+				></semantics
+			></math
+		></span
+	>
+</p>
+<ul>
+	<li>这是字节模式下的调整公式。</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>PacketSize</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;PacketSize&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是当前数据包的大小。
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>MaxPacketSize</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;MaxPacketSize&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是最大数据包大小。
+	</li>
+</ul>
+<p>这个公式的作用是:</p>
+<ul>
+	<li>根据数据包大小调整丢包概率。</li>
+	<li>较大的数据包会有较高的丢包概率。</li>
+	<li>这样可以公平对待不同大小的数据包，确保网络资源不会被大包过度占用，从而提高网络的整体效率和公平性。</li>
+</ul>
+<h5 id="seo-anchor-144224970-24"><span id="_2_150"></span>公式 [2]:</h5>
+<p>
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><msub><mi>p</mi><mi>a</mi></msub
+					><mo>=</mo
+					><mfrac
+						><msub><mi>p</mi><mi>b</mi></msub
+						><mrow
+							><mn>1</mn><mo>−</mo><mtext>count</mtext><mo>×</mo><msub><mi>p</mi><mi>b</mi></msub></mrow
+						></mfrac
+					></mrow
+				><annotation encoding="application/x-tex"
+					>p_a = \frac&#123;p_b&#125;&#123;1 - \text&#123;count&#125; \times p_b&#125;</annotation
+				></semantics
+			></math
+		></span
+	>-$ p_a $ 是实际应用的丢包概率。
+</p>
+<ul>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>b</mi></msub></mrow
+					><annotation encoding="application/x-tex">p_b</annotation></semantics
+				></math
+			></span
+		>
+		是基础丢包概率，已经根据数据包大小调整过。
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>count</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;count&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是在当前时间窗口内到达的数据包数量。
+	</li>
+</ul>
+<p>公式 [2] 的作用是:</p>
+<ul>
+	<li>进一步调整丢包概率，考虑在短时间内到达的数据包数量。</li>
+	<li>如果短时间内到达的数据包数量较多，那么每个数据包被丢弃的概率会增加。</li>
+	<li>这有助于防止在网络短时间内接收到大量数据包时，个别大包因为基础丢包概率较低而未被丢弃，从而加剧网络拥塞。</li>
+</ul>
+<p>
+	<img
+		src="/assets/blog/csdn/144224970-4.png"
+		alt="连续成功传输包数增加时，实际丢包概率上升"
+		loading="lazy"
+		decoding="async"
+	/>
+</p>
+<h5 id="seo-anchor-144224970-25"><span id="_2__161"></span>公式 [2] 详细解释</h5>
+<ul>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>a</mi></msub></mrow
+					><annotation encoding="application/x-tex">p_a</annotation></semantics
+				></math
+			></span
+		>
+		是最终的丢包概率。
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>count</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;count&#125;</annotation></semantics
+				></math
+			></span
+		>
+		是自上次丢包以来成功传输的数据包数量。
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>b</mi></msub></mrow
+					><annotation encoding="application/x-tex">p_b</annotation></semantics
+				></math
+			></span
+		>
+		是基础丢包概率（从公式 [1] 或 [1.a] 得到）。
+	</li>
+</ul>
+<p>这个公式的目的是:</p>
+<ul>
+	<li>考虑到最近的丢包历史，使丢包决策更加智能。</li>
+	<li>
+		如果长时间没有丢包（<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>count</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;count&#125;</annotation></semantics
+				></math
+			></span
+		>
+		增大），丢包概率会增加，这样可以避免丢包过于集中。
+	</li>
+</ul>
+<p>
+	具体作用包括：<br />
+	a) 避免丢包的聚集：防止短时间内丢掉太多包，这可能会引起发送方的剧烈反应，导致网络性能波动。<br />
+	b) 公平性：让丢包更均匀地分布，确保不同流量的数据包都有机会被传输，维护网络中的公平性。<br />
+	c) 考虑历史：根据之前的传输情况调整概率，使得拥塞控制更加符合网络的实时状态。
+</p>
+<p>公式推导过程：</p>
+<ol>
+	<li>
+		每个包不丢的概率是
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub
+						><mo stretchy="false">)</mo></mrow
+					><annotation encoding="application/x-tex">(1 - p_b)</annotation></semantics
+				></math
+			></span
+		>。
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>count</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;count&#125;</annotation></semantics
+				></math
+			></span
+		>
+		个包都不丢的概率是
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub
+						><msup><mo stretchy="false">)</mo><mtext>count</mtext></msup></mrow
+					><annotation encoding="application/x-tex">(1 - p_b)^&#123;\text&#123;count&#125;&#125;</annotation></semantics
+				></math
+			></span
+		>。
+	</li>
+	<li>
+		至少丢一个包的概率就是
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub
+						><msup><mo stretchy="false">)</mo><mtext>count</mtext></msup></mrow
+					><annotation encoding="application/x-tex"
+						>1 - (1 - p_b)^&#123;\text&#123;count&#125;&#125;</annotation
+					></semantics
+				></math
+			></span
+		>。
+	</li>
+	<li>
+		通过泰勒展开近似，最终得到
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow
+						><msub><mi>p</mi><mi>a</mi></msub
+						><mo>=</mo
+						><mfrac
+							><msub><mi>p</mi><mi>b</mi></msub
+							><mrow
+								><mn>1</mn><mo>−</mo><mtext>count</mtext><mo>×</mo><msub><mi>p</mi><mi>b</mi></msub></mrow
+							></mfrac
+						></mrow
+					><annotation encoding="application/x-tex"
+						>p_a = \frac&#123;p_b&#125;&#123;1 - \text&#123;count&#125; \times p_b&#125;</annotation
+					></semantics
+				></math
+			></span
+		>。
+	</li>
+</ol>
+<p>这个公式确保了在网络拥塞控制中，RED算法能够根据数据包的历史传输情况动态调整丢包概率，从而更加有效地管理网络流量。</p>
+<h2 id="seo-anchor-144224970-26"><span id="red_av_183"></span>red参数 av</h2>
+<p>
+	<span class="archive-image-note"
+		>原图 5：来源未核实的课程幻灯片，<a href="https://blog.csdn.net/zcw_jszs/article/details/144224970"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<h5 id="seo-anchor-144224970-27"><span id="_185"></span>平均队列长度计算公式</h5>
+<p>平均队列长度的计算公式为：</p>
+<p>
+	<span class="archive-formula-block"
+		><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"
+			><semantics
+				><mrow
+					><mtext>avg</mtext><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>wq</mtext
+					><mo stretchy="false">)</mo><mo>×</mo><mtext>avg</mtext><mo>+</mo><mtext>wq</mtext><mo>×</mo
+					><mtext>q</mtext></mrow
+				><annotation encoding="application/x-tex"
+					>\text&#123;avg&#125; = (1 - \text&#123;wq&#125;) \times \text&#123;avg&#125; + \text&#123;wq&#125; \times
+					\text&#123;q&#125;</annotation
+				></semantics
+			></math
+		></span
+	>
+</p>
+<p>其中：</p>
+<ul>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;avg&#125;</annotation></semantics
+				></math
+			></span
+		>: 平均队列长度
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>wq</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;wq&#125;</annotation></semantics
+				></math
+			></span
+		>: 权重因子（通常是一个很小的值，如0.002）
+	</li>
+	<li>
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>q</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;q&#125;</annotation></semantics
+				></math
+			></span
+		>: 当前实际测量的队列长度
+	</li>
+</ul>
+<p>这个公式的意义在于：</p>
+<ul>
+	<li>
+		短期波动被大幅削弱：由于权重因子
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>wq</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;wq&#125;</annotation></semantics
+				></math
+			></span
+		>
+		通常很小，因此新测量到的队列长度
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>q</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;q&#125;</annotation></semantics
+				></math
+			></span
+		>
+		对平均队列长度
+		<span class="archive-formula-inline"
+			><math xmlns="http://www.w3.org/1998/Math/MathML"
+				><semantics
+					><mrow><mtext>avg</mtext></mrow
+					><annotation encoding="application/x-tex">\text&#123;avg&#125;</annotation></semantics
+				></math
+			></span
+		>
+		的影响有限，从而减少了短期波动对平均队列长度计算的影响。
+	</li>
+	<li>长期趋势得到保留：尽管权重因子很小，但它仍然能够累加起来，反映出队列长度的长期趋势。</li>
+	<li>
+		突发流量的影响被显著减少：这个公式能够平滑地处理突发流量，避免因为短时间的流量高峰而导致的队列长度计算不准确，从而更加准确地反映网络的拥塞状况。
+	</li>
+</ul>
+<p>
+	通过这种方式，RED算法能够更加稳定和准确地估计网络中的拥塞程度，进而做出适当的丢包决策。<br />
+	<img
+		src="/assets/blog/csdn/144224970-6.png"
+		alt="波动的实时队列长度与平滑后的平均队列长度对比"
+		loading="lazy"
+		decoding="async"
+	/>
+</p>
+<h2 id="seo-anchor-144224970-28"><span id="4__202"></span>4. 实现注意事项</h2>
+<h5 id="seo-anchor-144224970-29"><span id="_204"></span>参数选择</h5>
+<p>
+	正确设置RED算法的参数，如最小阈值（MinTh）、最大阈值（MaxTh）和丢包概率（maxp）等，对于算法的有效性至关重要。以下是一些关键点：
+</p>
+<ul>
+	<li>
+		<strong>MinTh和MaxTh的设置</strong
+		>：这两个阈值需要根据网络的具体情况进行调整。如果MinTh设置得太高，可能会导致网络资源未被充分利用；如果设置得太低，则可能会造成不必要的丢包。同样，MaxTh设置得太高可能会导致严重的拥塞，而设置得太低则可能会引起过多的丢包。
+	</li>
+	<li>
+		<strong>丢包概率maxp</strong
+		>：maxp的值决定了在网络接近最大阈值时数据包被丢弃的概率。如果maxp设置得太低，RED算法可能无法有效预防拥塞；如果设置得太高，则可能会导致过多的数据包被丢弃，影响网络性能。
+	</li>
+</ul>
+<h5 id="seo-anchor-144224970-30"><span id="_210"></span>公平性问题</h5>
+<p>RED算法可能会对不同类型的流量产生不公平的影响，尤其是在以下情况下：</p>
+<ul>
+	<li>
+		<strong>不同大小的数据包</strong
+		>：由于RED算法可能会根据数据包的大小调整丢包概率，较大的数据包可能会有更高的丢包概率。这可能会对某些应用（如大文件传输）产生不公平的待遇。
+	</li>
+	<li>
+		<strong>不同类型的流量</strong
+		>：RED算法并不区分流量的类型，因此可能会对时间敏感的流量（如VoIP）和非时间敏感的流量（如电子邮件）同等对待，这可能会导致服务质量的问题。
+	</li>
+</ul>
+<h5 id="seo-anchor-144224970-31"><span id="_216"></span>配置复杂度</h5>
+<p>与简单的尾部丢弃策略相比，RED算法的配置复杂度更高，原因如下：</p>
+<ul>
+	<li>
+		<strong>参数调整</strong
+		>：RED算法需要精细调整多个参数，包括MinTh、MaxTh、maxp以及权重因子wq等，这些参数的设置需要网络管理员具备一定的专业知识和经验。
+	</li>
+	<li>
+		<strong>监控和维护</strong
+		>：RED算法的运行需要持续监控网络状态，并根据网络状况的变化调整参数，这增加了网络管理的复杂性和维护成本。
+	</li>
+	<li>
+		<strong>兼容性和稳定性</strong
+		>：RED算法需要在不同的网络环境中进行测试和优化，以确保其与现有的网络设备和协议兼容，并且稳定运行。
+	</li>
+</ul>
+<p>因此，虽然RED算法在理论上能够提供更优的网络拥塞控制，但在实际部署时需要更多的考虑和细致的配置。</p>
+<h2 id="seo-anchor-144224970-32"><span id="5__225"></span>5. 实际应用案例</h2>
+<h5 id="seo-anchor-144224970-33"><span id="_227"></span>网络环境</h5>
+<p>RED算法适用的典型网络环境包括：</p>
+<ul>
+	<li>
+		<strong>大型企业网络</strong
+		>：在拥有多个部门和使用多种应用的大型企业网络中，RED算法可以帮助均衡网络负载，防止某些应用占用过多带宽。
+	</li>
+	<li>
+		<strong>互联网服务提供商（ISP）网络</strong
+		>：在ISP网络中，RED算法可以用来控制进入其网络的流量，确保所有用户都能获得公平的服务。
+	</li>
+	<li>
+		<strong>数据中心</strong>：数据中心通常需要处理大量的数据传输，RED算法可以用来优化数据包的处理，减少拥塞情况。
+	</li>
+</ul>
+<h5 id="seo-anchor-144224970-34"><span id="_234"></span>案例分析</h5>
+<p>
+	<strong>案例一：ISP网络中的RED应用</strong><br />
+	一家大型ISP在其核心路由器上实施了RED算法，以管理网络拥塞。在实施RED之前，网络在高峰时段经常出现拥塞，导致<span>
+		用户体验 </span
+	>下降。通过引入RED算法，ISP能够：
+</p>
+<ul>
+	<li>
+		<strong>提前识别拥塞</strong>：通过设置合理的MinTh和MaxTh阈值，RED算法能够在网络达到完全拥塞之前识别潜在的拥塞情况。
+	</li>
+	<li>
+		<strong>平滑网络流量</strong
+		>：RED算法通过随机丢弃数据包，使得发送方降低发送速率，从而平滑了网络流量，减少了拥塞的发生。
+	</li>
+	<li><strong>提升用户体验</strong>：实施RED算法后，网络拥塞情况显著减少，用户在高峰时段的上网体验得到了明显提升。</li>
+</ul>
+<p>
+	<strong>案例二：数据中心网络优化</strong><br />
+	一个大型<span>数据中心</span>在处理大量并发数据传输时遇到了拥塞问题。引入RED算法后，数据中心实现了以下效果：
+</p>
+<ul>
+	<li>
+		<strong>提高数据处理效率</strong>：通过RED算法，数据中心能够更有效地处理到达的数据包，减少了因拥塞导致的处理延迟。
+	</li>
+	<li><strong>资源利用率提升</strong>：RED算法帮助数据中心在网络资源紧张时合理分配带宽，提高了资源利用率。</li>
+	<li>
+		<strong>减少数据包丢失</strong
+		>：与尾部丢弃策略相比，RED算法能够在不显著增加数据包丢失率的情况下，更好地控制网络流量。
+	</li>
+</ul>
+<p>这些案例表明，RED算法在实际应用中能够有效地提高网络性能，减少拥塞，并提升用户体验。</p>
+<h2 id="seo-anchor-144224970-35"><span id="6__252"></span>6. 代码仿真</h2>
+<h2 id="seo-anchor-144224970-36"><span id="REDSimulator__254"></span>REDSimulator 类定义</h2>
+<h3><span id="__init____255"></span><code>__init__</code> 方法</h3>
+<p>初始化 RED 模拟器的参数，包括：</p>
+<ul>
+	<li>最大丢包概率 <code>max_p</code></li>
+	<li>平均队列长度 <code>avg_queue_length</code></li>
+	<li>最小阈值 <code>min_th</code></li>
+	<li>最大阈值 <code>max_th</code></li>
+</ul>
+<h3><span id="calculate_linear_drop_probability__262"></span><code>calculate_linear_drop_probability</code> 方法</h3>
+<p>根据队列长度计算线性增加的丢包概率。</p>
+<h3><span id="calculate_sigmoid_drop_probability__265"></span><code>calculate_sigmoid_drop_probability</code> 方法</h3>
+<p>根据队列长度计算 S 型曲线的丢包概率。</p>
+<h2 id="seo-anchor-144224970-40"><span id="main__268"></span><span>main</span> 函数</h2>
+<ol>
+	<li>初始化 REDSimulator 实例。</li>
+	<li>
+		创建图形界面，包括：
+		<ul>
+			<li>一个主图</li>
+			<li>一个用于显示滑动条和按钮的子图</li>
+		</ul>
+	</li>
+	<li>
+		生成队列长度范围，并计算对应的：
+		<ul>
+			<li>线性丢包概率</li>
+			<li>S 型丢包概率</li>
+		</ul>
+	</li>
+	<li>绘制初始的丢包概率曲线。</li>
+	<li>
+		添加滑动条，允许用户调整：
+		<ul>
+			<li>最大丢包概率 <code>max_p</code></li>
+			<li>最小阈值 <code>min_th</code></li>
+			<li>最大阈值 <code>max_th</code></li>
+		</ul>
+	</li>
+	<li>定义 <code>update</code> 函数，用于在滑动条值改变时更新丢包概率曲线。</li>
+	<li>注册滑动条的更新事件。</li>
+	<li>添加一个重置按钮，用于将滑动条恢复到初始值。</li>
+	<li>显示图形界面。</li>
+</ol>
+<h2 id="seo-anchor-144224970-41"><span id="_main__287"></span>执行 main 函数</h2>
+<p>当脚本作为主程序运行时，调用 <code>main</code> 函数。</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider, Button
+
+class REDSimulator:
+    def __init__(self, max_p=0.1, avg_queue_length=0, min_th=5, max_th=15):
+        self.max_p = max_p  # 最大丢包概率
+        self.avg_queue_length = avg_queue_length  # 平均队列长度
+        self.min_th = min_th  # 最小阈值
+        self.max_th = max_th  # 最大阈值
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+    def calculate_linear_drop_probability(self, queue_length):
+        if queue_length &lt; self.min_th:
+            return 0
+        elif queue_length &gt; self.max_th:
+            return 1
+        else:
+            # 线性增加的丢包概率
+            pb = self.max_p * (queue_length - self.min_th) / (self.max_th - self.min_th)
+            return pb
+&#32;&#32;&#32;&#32;
+    def calculate_sigmoid_drop_probability(self, queue_length, k=0.1):
+        mid_point = (self.min_th + self.max_th) / 2
+        scale = (self.max_th - self.min_th) / 4  # 控制曲线宽度
+        pb = self.max_p / (1 + np.exp(-k * (queue_length - mid_point) / scale))
+        return pb
+
+def main():
+    # 初始化RED模拟器
+    red = REDSimulator()
+&#32;&#32;&#32;&#32;
+    # 创建图形界面
+    fig, ax = plt.subplots(figsize=(10, 8))
+    plt.subplots_adjust(left=0.1, bottom=0.35)
+&#32;&#32;&#32;&#32;
+    # 生成初始数据
+    queue_lengths = np.linspace(0, 30, 300)
+    linear_drop_probs = [red.calculate_linear_drop_probability(ql) for ql in queue_lengths]
+    sigmoid_drop_probs = [red.calculate_sigmoid_drop_probability(ql) for ql in queue_lengths]
+&#32;&#32;&#32;&#32;
+    # 绘制初始曲线
+    line_linear, = ax.plot(queue_lengths, linear_drop_probs, 'b-', lw=2, label='Linear Drop Probability')
+    line_sigmoid, = ax.plot(queue_lengths, sigmoid_drop_probs, 'r--', lw=2, label='Sigmoid Drop Probability')
+&#32;&#32;&#32;&#32;
+    ax.set_xlabel('Queue Length')
+    ax.set_ylabel('Drop Probability')
+    ax.set_title('RED Algorithm Drop Probability Curves: Linear vs Sigmoid')
+    ax.legend()
+    ax.grid(True)
+&#32;&#32;&#32;&#32;
+    # 创建滑动条
+    axcolor = 'lightgoldenrodyellow'
+    ax_max_p = plt.axes([0.1, 0.2, 0.65, 0.03], facecolor=axcolor)
+    ax_min_th = plt.axes([0.1, 0.15, 0.65, 0.03], facecolor=axcolor)
+    ax_max_th = plt.axes([0.1, 0.1, 0.65, 0.03], facecolor=axcolor)
+&#32;&#32;&#32;&#32;
+    s_max_p = Slider(ax_max_p, 'Max P', 0.01, 1.0, valinit=0.1)
+    s_min_th = Slider(ax_min_th, 'Min Th', 0, 20, valinit=5)
+    s_max_th = Slider(ax_max_th, 'Max Th', 5, 40, valinit=15)
+&#32;&#32;&#32;&#32;
+    # 更新函数
+    def update(val):
+        # 获取新的参数值
+        red.max_p = s_max_p.val
+        red.min_th = s_min_th.val
+        red.max_th = s_max_th.val
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        # 确保max_th始终大于min_th
+        if red.max_th &lt;= red.min_th:
+            red.max_th = red.min_th + 1
+            s_max_th.set_val(red.max_th)
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        # 重新计算丢包概率
+        linear_drop_probs = [red.calculate_linear_drop_probability(ql) for ql in queue_lengths]
+        sigmoid_drop_probs = [red.calculate_sigmoid_drop_probability(ql) for ql in queue_lengths]
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        line_linear.set_ydata(linear_drop_probs)
+        line_sigmoid.set_ydata(sigmoid_drop_probs)
+&#32;&#32;&#32;&#32;&#32;&#32;&#32;&#32;
+        # 重绘图形
+        fig.canvas.draw_idle()
+&#32;&#32;&#32;&#32;
+    # 注册更新函数
+    s_max_p.on_changed(update)
+    s_min_th.on_changed(update)
+    s_max_th.on_changed(update)
+&#32;&#32;&#32;&#32;
+    # 添加重置按钮
+    reset_ax = plt.axes([0.8, 0.15, 0.1, 0.04])
+    reset_button = Button(reset_ax, 'Reset', color=axcolor, hovercolor='0.975')
+&#32;&#32;&#32;&#32;
+    def reset(event):
+        s_max_p.reset()
+        s_min_th.reset()
+        s_max_th.reset()
+    reset_button.on_clicked(reset)
+&#32;&#32;&#32;&#32;
+    plt.show()
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+<ul>
+	<li>1</li>
+	<li>2</li>
+	<li>3</li>
+	<li>4</li>
+	<li>5</li>
+	<li>6</li>
+	<li>7</li>
+	<li>8</li>
+	<li>9</li>
+	<li>10</li>
+	<li>11</li>
+	<li>12</li>
+	<li>13</li>
+	<li>14</li>
+	<li>15</li>
+	<li>16</li>
+	<li>17</li>
+	<li>18</li>
+	<li>19</li>
+	<li>20</li>
+	<li>21</li>
+	<li>22</li>
+	<li>23</li>
+	<li>24</li>
+	<li>25</li>
+	<li>26</li>
+	<li>27</li>
+	<li>28</li>
+	<li>29</li>
+	<li>30</li>
+	<li>31</li>
+	<li>32</li>
+	<li>33</li>
+	<li>34</li>
+	<li>35</li>
+	<li>36</li>
+	<li>37</li>
+	<li>38</li>
+	<li>39</li>
+	<li>40</li>
+	<li>41</li>
+	<li>42</li>
+	<li>43</li>
+	<li>44</li>
+	<li>45</li>
+	<li>46</li>
+	<li>47</li>
+	<li>48</li>
+	<li>49</li>
+	<li>50</li>
+	<li>51</li>
+	<li>52</li>
+	<li>53</li>
+	<li>54</li>
+	<li>55</li>
+	<li>56</li>
+	<li>57</li>
+	<li>58</li>
+	<li>59</li>
+	<li>60</li>
+	<li>61</li>
+	<li>62</li>
+	<li>63</li>
+	<li>64</li>
+	<li>65</li>
+	<li>66</li>
+	<li>67</li>
+	<li>68</li>
+	<li>69</li>
+	<li>70</li>
+	<li>71</li>
+	<li>72</li>
+	<li>73</li>
+	<li>74</li>
+	<li>75</li>
+	<li>76</li>
+	<li>77</li>
+	<li>78</li>
+	<li>79</li>
+	<li>80</li>
+	<li>81</li>
+	<li>82</li>
+	<li>83</li>
+	<li>84</li>
+	<li>85</li>
+	<li>86</li>
+	<li>87</li>
+	<li>88</li>
+	<li>89</li>
+	<li>90</li>
+	<li>91</li>
+	<li>92</li>
+	<li>93</li>
+	<li>94</li>
+	<li>95</li>
+	<li>96</li>
+	<li>97</li>
+	<li>98</li>
+	<li>99</li>
+	<li>100</li>
+	<li>101</li>
+</ul>

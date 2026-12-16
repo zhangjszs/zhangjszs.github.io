@@ -1,0 +1,53 @@
+---
+import { withBase } from '../utils/paths';
+
+interface Props {
+	/** Checked-in HTML, reduced to article markup during migration. */
+	html: string;
+}
+
+const { html } = Astro.props;
+const assetPrefix = withBase('/assets/blog/csdn/');
+const archivedMarkup = html.replaceAll('src="/assets/blog/csdn/', `src="${assetPrefix}`);
+---
+
+<div class="csdn-archive" set:html={archivedMarkup} />
+
+<style>
+	.csdn-archive {
+		min-width: 0;
+	}
+	.csdn-archive :global(pre) {
+		overflow-x: auto;
+		padding: 0.875rem 1rem;
+		background: var(--muted);
+		tab-size: 4;
+	}
+	.csdn-archive :global(pre code) {
+		font-family: var(--font-mono);
+		white-space: pre;
+	}
+	.csdn-archive :global(.archive-formula-block),
+	.csdn-archive :global(.archive-formula-inline) {
+		max-width: 100%;
+		overflow-x: auto;
+	}
+	.csdn-archive :global(.archive-formula-block) {
+		display: block;
+		padding-block: 0.25rem;
+	}
+	.csdn-archive :global(.archive-formula-inline) {
+		display: inline-block;
+		vertical-align: middle;
+	}
+	.csdn-archive :global(img) {
+		max-width: 100%;
+		height: auto;
+	}
+	.csdn-archive :global(.archive-image-note) {
+		display: block;
+		margin-block: 0.75rem;
+		color: var(--muted-foreground);
+		font-size: 0.9em;
+	}
+</style>

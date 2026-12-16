@@ -1,0 +1,113 @@
+<p id="main-toc"><strong>目录</strong></p>
+<p><span>前言</span></p>
+<p><span>步骤一：检查当前版本</span></p>
+<p><span>步骤二：搜索最新版本的 PowerShell</span></p>
+<p><span>步骤三：安装新版本</span></p>
+<p><span>步骤四：验证更新</span></p>
+
+<p>
+	<span class="archive-image-note"
+		>原图 1：第三方产品标志，<a href="https://blog.csdn.net/zcw_jszs/article/details/132591446">查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+
+<h3>前言</h3>
+<p>
+	<strong>PowerShell</strong> 是一款功能强大的命令行工具和脚本语言，用于管理和自动化 Windows
+	系统上的任务。随着时间的推移，Microsoft 不断改进
+	PowerShell，并发布了新版本，提供了更多功能和改进。在本指南中，我们将介绍如何更新您的 PowerShell
+	版本，以确保您始终使用最新且功能最强大的工具。
+</p>
+<p>
+	本教程更据<a
+		href="https://learn.microsoft.com/zh-cn/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#install-powershell-using-winget-recommended"
+		>官方文档</a
+	>进行跟新，有兴趣的可以自行去查看。
+</p>
+<h3>步骤一：检查当前版本</h3>
+<ol>
+	<li><p>打开 PowerShell 终端。</p></li>
+	<li><p>在终端中输入以下命令并按下 Enter：</p></li>
+	<li>
+		<pre><code class="language-powershell">$PSVersionTable.PSVersion
+</code></pre>
+	</li>
+	<li><p>终端将显示您当前的 PowerShell 版本号。</p></li>
+</ol>
+<h3>步骤二：搜索最新版本的 PowerShell</h3>
+<p>在终端中输入以下命令并按下 Enter：</p>
+<pre><code class="language-powershell">winget search Microsoft.PowerShell</code></pre>
+<p>这个会显示当前最新的可用的版本 正常版和预览版。</p>
+<pre><code class="language-powershell">Name               Id                           Version Source
+--------------------------------------------------------------
+PowerShell         Microsoft.PowerShell         7.3.6.0 winget
+PowerShell Preview Microsoft.PowerShell.Preview 7.4.0.3 winget</code></pre>
+<ul>
+	<li>
+		<p><strong>Name</strong>: 这一列显示了安装的应用程序的名称，也就是 PowerShell 的名称。</p>
+	</li>
+	<li>
+		<p>
+			<strong>Id</strong>: 这一列显示了应用程序的标识符，通常用于唯一标识该应用程序。在这里，它表示 PowerShell
+			的标识符。
+		</p>
+	</li>
+	<li>
+		<p>
+			<strong>Version</strong>: 这一列显示了安装的应用程序的版本号。在您的示例中，有两个不同版本的 PowerShell：7.3.6.0
+			和 7.4.0.3。
+		</p>
+	</li>
+	<li>
+		<p>
+			<strong>Source</strong>: 这一列显示了安装应用程序的来源，即它是从哪里获取的。在这里，"winget" 表示这些 PowerShell
+			版本是通过 Winget 安装的。
+		</p>
+	</li>
+</ul>
+<h3>步骤三：安装新版本</h3>
+<p>使用 <code>id</code> 参数安装 PowerShell 或 PowerShell 预览版</p>
+<pre><code class="language-powershell"># 使用 Winget 安装 PowerShell
+winget install --id Microsoft.Powershell --source winget
+
+# 使用 Winget 安装 PowerShell 预览版
+winget install --id Microsoft.Powershell.Preview --source winget
+</code></pre>
+<h3>步骤四：验证更新</h3>
+<p>如果你直接打开powershell并且输入$PSVersionTable.PSVersion的话 可能看到版本号并没有改变</p>
+<p>本人是从5.1版本</p>
+<p>
+	<span class="archive-image-note"
+		>原图 2：含本机路径的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132591446"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p>升级到7.3.6</p>
+<p>
+	<span class="archive-image-note"
+		>原图 3：含本机路径的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132591446"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p>查阅文档 发现5.1和7版本可以共存</p>
+<p>本人下载到"C:\Program Files\PowerShell\7\</p>
+<p>在文件夹下面打开"pwsh.exe"</p>
+<p>既可以使用powershell 7.3版本。</p>
+<p>
+	<span class="archive-image-note"
+		>原图 4：含本机路径的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132591446"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p>下面是全部下载过程 建议开魔法下载。</p>
+<p>
+	<span class="archive-image-note"
+		>原图 5：含本机信息的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/132591446"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>

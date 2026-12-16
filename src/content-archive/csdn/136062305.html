@@ -1,0 +1,273 @@
+<h2><span id="_0"></span></h2>
+<p id="main-toc"><strong>目录</strong></p>
+<p><span>系列文章目录</span></p>
+<p><span>前言</span></p>
+<p><span>一、配置相关环境</span></p>
+<p><span>二、创建工作空间</span></p>
+<p><span>1.创建工作空间并初始化</span></p>
+<p><span>2.进入 src 创建 ros 包并添加依赖</span></p>
+<p><span>三、HelloWorld(C++版)</span></p>
+<p><span>1.进入 ros 包的 src 目录编辑源文件</span></p>
+<p><span>2.编辑 ros 包下的 Cmakelist.txt文件</span></p>
+<p><span>3.进入工作空间目录并编译</span></p>
+<p><span>四 运行程序</span></p>
+<p><span>五 总结问题</span></p>
+<hr id="hr-toc" />
+
+<h2>系列文章目录</h2>
+<p>第一章 <span>Ros</span>入门 创建工作空间和运行ros包</p>
+<h2><strong>前言</strong></h2>
+<p>
+	当你开始学习ROS（机器人操作系统）时，第一步通常是创建一个工作空间（workspace），它是你进行ROS开发的主要目录。在工作空间中，你可以组织和管理ROS软件包，构建和运行ROS节点，以及进行ROS相关的开发工作。我们的大致流程为
+</p>
+<ol>
+	<li>先创建一个工作空间；</li>
+	<li>再创建一个功能包；</li>
+	<li>编辑源文件；</li>
+	<li>编辑配置文件；</li>
+	<li>编译并执行。</li>
+</ol>
+<p>
+	这篇教程会手把手带你进行一次简单的项目构建。先可以配合视频使用<a
+		href="https://blog.csdn.net/zcw_jszs/article/details/136062305"
+		>https://www.bilibili.com/video/BV14642137Hn/?share_source=copy_web&amp;vd_source=dc09b5f7d6dca9fee62fb97cb8d83044</a
+	>那么现在让我们开始吧
+</p>
+<h2><strong>一、配置相关环境</strong></h2>
+<p>1. 确定是否安装ros和<span>cmake</span>，打开终端输入</p>
+<pre><code class="language-bash">rosversion -d&#32;
+cmake --version</code></pre>
+<p>会显示类似于这样的界面</p>
+<p>
+	<span class="archive-image-note"
+		>原图 1：含本机信息的终端截图，<a href="https://blog.csdn.net/zcw_jszs/article/details/136062305"
+			>查看 CSDN 原文 ↗</a
+		>。</span
+	>
+</p>
+<p>如果没有安装ros和ubantu，ros推荐鱼香ros一键安装</p>
+<pre><code class="language-bash">wget http://fishros.com/install -O fishros &amp;&amp; . fishros</code></pre>
+<p>cmake安装：</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install cmake</code></pre>
+<h2>二、创建工作空间</h2>
+<h3><span id="1_27"></span>1.创建工作空间并初始化</h3>
+<p>首先，我们将创建一个ROS工作空间，并在其中创建一个名为 "src" 的子目录。</p>
+<p>在终端中执行以下命令：</p>
+<pre><code class="language-bash">mkdir -p 自定义空间名/src
+cd 自定义空间名称
+catkin_make</code></pre>
+<p>
+	<span id="2_41"></span>这将在你的主目录下创建一个名为 "catkin_ws" 的ROS工作空间，并在其中创建 "src" 目录。接着，执行
+	"catkin_make" 命令来编译工作空间。（我这里的工作空间命名为test_ws。）
+</p>
+<p>编译完成后，将在工作空间中生成两个文件夹：</p>
+<ol>
+	<li>
+		<p>
+			"build"
+			目录：该目录用于存放构建过程中生成的中间文件和最终生成的目标文件。这些文件包括编译器生成的目标二进制文件、库文件和其他构建过程中生成的临时文件。
+		</p>
+	</li>
+	<li>
+		<p>
+			"devel"
+			目录：该目录用于存放配置文件，其中包含构建系统需要的环境变量和路径信息。这些配置文件用于后续编译和运行ROS软件包。例如，"devel/setup.bash"
+			文件包含了设置ROS环境变量的命令，你可以在每次新打开的终端中执行该文件以设置正确的ROS环境。
+		</p>
+	</li>
+</ol>
+<h3 id="2进入-src-创建-ros-包并添加依赖">2.进入 src 创建 ros 包并添加依赖</h3>
+<p>进入 "src" 目录，并使用 <code>catkin_create_pkg</code> 命令创建一个ROS包。在终端中执行以下命令：</p>
+<pre><code class="language-bash">cd src
+catkin_create_pkg 自定义ROS包名 roscpp rospy std_msgs</code></pre>
+<p>
+	这些命令将在工作空间下生成一个功能包，该功能包依赖于 "roscpp"、"rospy" 和 "std_msgs"。其中，"roscpp"
+	是使用C++实现的库，"rospy" 是使用Python实现的库，"std_msgs"
+	是标准消息库。创建ROS功能包时，一般都会依赖这三个库实现基本的功能。
+</p>
+<h2>三、HelloWorld(C++版)</h2>
+<h3 id="1进入-ros-包的-src-目录编辑源文件">1.进入 ros 包的 src 目录编辑源文件</h3>
+<pre><code class="language-cpp">cd 自定义的包
+</code></pre>
+<p>cpp原文件</p>
+<pre><code class="language-cpp">#include &lt;ros/ros.h&gt;
+#include &lt;std_msgs/String.h&gt;
+&#32;
+int main(int argc, char **argv)
+{
+    // 初始化ROS节点
+    ros::init(argc, argv, "hello_world_node");
+&#32;
+    // 创建ROS节点句柄
+    ros::NodeHandle nh;
+&#32;
+    // 创建一个发布者，发布类型为String的主题
+    ros::Publisher pub = nh.advertise&lt;std_msgs::String&gt;("hello_world_topic", 10);
+&#32;
+    // 设置循环的频率
+    ros::Rate rate(1); // 发布频率为1Hz
+&#32;
+    while (ros::ok())
+    {
+        // 创建一个String类型的消息
+        std_msgs::String msg;
+        msg.data = "Hello World";
+&#32;
+        // 发布消息
+        pub.publish(msg);
+&#32;
+        // 输出消息到控制台
+        ROS_INFO("Published: %s", msg.data.c_str());
+&#32;
+        // 按照频率休眠
+        rate.sleep();
+    }
+&#32;
+    return 0;
+}</code></pre>
+<hr />
+<h3><span id="_55"></span>2.编辑 ros 包下的 Cmakelist.txt文件</h3>
+<p>根据视频的讲解寻找到相关的cmake源代码 并且反注释</p>
+<pre><code class="language-bash">add_executable(步骤3的源文件名
+  src/步骤3的源文件名.cpp
+)
+target_link_libraries(步骤3的源文件名
+  ${catkin_LIBRARIES}
+)</code></pre>
+<p>这里我们来详细的讨论下这两行代码的含义：</p>
+<ol>
+	<li>add_executable(步骤3的源文件名 src/步骤3的源文件名.cpp)</li>
+</ol>
+<ul>
+	<li>这个命令的作用是告诉CMake要将一个可执行文件添加到构建过程中。</li>
+	<li><code>add_executable</code> 是一个CMake的函数，它接受两个参数。</li>
+	<li>第一个参数是可执行文件的名称，这里使用了"步骤3的源文件名"作为示例。</li>
+	<li>第二个参数是源文件的路径，这里假设源文件位于"src"目录下，并使用了"步骤3的源文件名.cpp"作为示例文件名。</li>
+	<li>这个命令会将源文件编译成一个可执行文件，并将其添加到构建过程中，以便在构建时生成该可执行文件。</li>
+</ul>
+<ol>
+	<li>
+		<p>target_link_libraries(步骤3的源文件名 $&#123;catkin_LIBRARIES&#125;)</p>
+		<ul>
+			<li>这个命令的作用是将目标文件与指定的库进行链接。</li>
+			<li><code>target_link_libraries</code> 是另一个CMake的函数，它接受两个参数。</li>
+			<li>第一个参数是目标文件的名称，这里使用了"步骤3的源文件名"作为示例。</li>
+			<li>第二个参数是要链接的库，这里使用了<code>$&#123;catkin_LIBRARIES&#125;</code>作为示例。</li>
+			<li><code>$&#123;catkin_LIBRARIES&#125;</code>是一个变量，它包含了构建过程中所需的ROS相关库。</li>
+			<li>通过将目标文件与指定的库进行链接，可以确保在运行可执行文件时，所需的库能够正确加载和使用。</li>
+		</ul>
+	</li>
+</ol>
+<p>
+	<strong>通俗的来说</strong
+	>：当我们编写ROS节点时，需要将源代码编译成<span>可执行文件</span>，并将所需的库与该可执行文件进行链接。这两行CMake代码就是用来完成这个任务的。
+</p>
+<h3>3.进入工作空间目录并编译</h3>
+<pre><code class="language-bash">cd 自定义空间名称
+catkin_make</code></pre>
+<p>这会生成上面提到的 <span> build </span> devel .... 可执行文件就在build文件里面</p>
+<h2>四 运行程序</h2>
+<p>1. 打开一个新的终端 输入</p>
+<pre><code class="language-bash">roscore
+</code></pre>
+<p>2. 在打开一个终端 cd到你对应的工作空间然后输入</p>
+<pre><code class="language-bash">source ./devel/setup.bash
+rosrun 包名 C++节点</code></pre>
+<p>source后，在我们输入rosrun后可以按tab键快速补充。这是为什么呢？</p>
+<p>source ./devel/setup.<span>bash</span> 的含义是在当前终端会话中加载ROS工作空间的环境设置。</p>
+<p>具体来说，这段代码的作用是：</p>
+<ul>
+	<li><code>source</code> 是一个Shell命令，用于执行指定脚本文件中的命令，使其在当前终端会话中生效。</li>
+	<li><code>./devel/setup.bash</code> 是一个脚本文件的路径，它位于ROS工作空间的 <code>devel</code> 目录下。</li>
+	<li><code>devel/setup.bash</code> 是ROS构建系统生成的一个脚本文件，其中包含了设置ROS环境变量的命令。</li>
+</ul>
+<p>
+	当你运行这段代码时，它会执行 <code>devel/setup.bash</code> 脚本文件中的命令，设置当前终端会话的环境变量，以便正确地使用ROS工具和功能。
+</p>
+<p>具体来说，<code>devel/setup.bash</code> 脚本文件中的命令会完成以下操作：</p>
+<ul>
+	<li>设置 <code>ROS_PACKAGE_PATH</code> 环境变量，指定ROS工作空间的包路径。</li>
+	<li>设置 <code>ROS_MASTER_URI</code> 环境变量，指定ROS主节点的URI。</li>
+	<li>设置 <code>ROS_IP</code> 或 <code>ROS_HOSTNAME</code> 环境变量，指定当前主机的IP地址或主机名。</li>
+	<li>
+		将ROS工作空间的 <code>bin</code> 和 <code>lib</code> 目录添加到 <code>PATH</code> 和 <code>LD_LIBRARY_PATH</code> 环境变量中，以确保能够正确找到和加载ROS工具和库文件。
+	</li>
+</ul>
+<p>
+	通过运行 <code>source ./devel/setup.bash</code
+	>，你可以将ROS工作空间的环境设置加载到当前终端会话中，使得你可以在该终端中使用ROS工具和运行ROS节点。
+</p>
+<p>需要注意的是，每次打开一个新的终端时，都需要运行这段代码，以确保每个终端会话都能正确地加载ROS工作空间的环境设置。</p>
+<p>然后我们就可以在终端看到我们发布的 hellowrld！了</p>
+<p>
+	<img
+		src="/assets/blog/csdn/136062305-2.png"
+		alt="ROS 终端输出多条 Hello World 发布日志"
+		loading="lazy"
+		decoding="async"
+	/>
+</p>
+<h2>五 总结问题</h2>
+<p>
+	<strong>1.问题一：工作空间与软件包的关系与区别  </strong><br />
+	在ROS（机器人操作系统）中，工作空间（workspace）是一个包含多个软件包（packages）的目录。工作空间是一个用于组织和构建ROS项目的容器，它提供了一种管理和编译多个软件包的机制。每个软件包代表着一个独立的功能单元，可以包含节点（nodes）、消息（messages）、服务（services）、动作（actions）以及其他相关文件。<br />
+	工作空间可以包含多个软件包，这些软件包可以是你自己编写的或者是从其他人或团队获取的。通过将这些软件包组织在一个工作空间中，你可以方便地进行编译、构建和管理。
+</p>
+<hr />
+<p>
+	<strong>问题二：成功编译所需的CMake指令  </strong><br />
+	在ROS中，CMake是用于构建和编译ROS软件包的工具。下面是一些常用的CMake指令：<br />
+	1. cmake_minimum_required(VERSION x.x.x)：指定所需的最低CMake版本。<br />
+	2. <span> project </span>(project_name)：指定项目名称。<br />
+	3. find_package(package_name)：查找指定的依赖包。<br />
+	4. add_executable(executable_name source_files)：添加一个可执行文件。<br />
+	5. add_library(library_name source_files)：添加一个库文件。<br />
+	6. target_link_libraries(target_name library_names)：将目标文件与指定的库文件进行链接。<br />
+	7. add_dependencies(target_name dependency_names)：添加目标文件的依赖。<br />
+	8. catkin_package()：用于构建Catkin软件包时，用于指定包的依赖关系和其他Catkin特定的配置。<br />
+	这只是一些常用的CMake指令，具体使用取决于你的项目需求。
+</p>
+<hr />
+<p>
+	<strong>问题三：rosrun的实质和devel/lib下的可执行文件  </strong><br />
+	rosrun是ROS中一个常用的命令行工具，用于运行ROS软件包中的节点。它的基本语法是：<br />
+	``rosrun package_name node_name<br />
+	其中，package_name是要运行的节点所在的软件包的名称，node_name是要运行的节点的名称。<br />
+	当你使用rosrun命令运行一个节点时，ROS会在工作空间的devel/lib目录下查找对应的可执行文件。该目录是在你执行catkin_make或catkin
+	build等构建命令后自动生成的，其中包含了已编译的节点可执行文件。
+</p>
+<hr />
+<p><strong>问题四：为什么有多个cmake文件</strong></p>
+<p>
+	在ROS项目中通常会出现多个CMake文件，这是因为ROS项目的结构和功能较复杂，需要分别管理不同的部分和依赖项。以下是常见的几种CMake文件：
+</p>
+<ol>
+	<li>
+		<p>
+			<code>CMakeLists.txt</code
+			>：这是ROS项目中最常见的CMake文件，位于ROS包的根目录。它用于定义整个ROS包的构建规则、依赖项和其他配置选项。该文件会告诉CMake如何构建该ROS包，包括编译可执行文件、创建库、生成消息和服务文件等。
+		</p>
+	</li>
+	<li>
+		<p>
+			<code>package.xml</code
+			>：虽然不是CMake文件，但它是ROS项目中必不可少的配置文件之一。<code>package.xml</code> 文件位于ROS包的根目录，用于定义ROS包的元数据、依赖项和其他信息。它描述了ROS包的名称、版本、作者、许可证等重要信息，同时也列出了ROS和其他软件包的依赖关系。
+		</p>
+	</li>
+	<li>
+		<p>
+			<code>CMakeLists.txt</code
+			>（子目录）：在ROS包中的子目录中，可能会有额外的CMake文件。这些文件用于定义子目录中特定部分的构建规则和依赖项。例如，如果ROS包有一个独立的节点或库在子目录中，可以在该子目录中创建一个独立的CMake文件来管理该部分的构建过程。
+		</p>
+	</li>
+	<li>
+		<p>
+			<code>Find&lt;package&gt;.cmake</code
+			>：这些是用于查找和配置其他非ROS软件包的CMake模块文件。这些文件通常用于在ROS项目中使用外部库或工具，它们提供了与这些库和工具的集成方法。
+		</p>
+	</li>
+</ol>
+<p>
+	每个CMake文件都有其特定的作用和范围，它们共同协同工作以构建和管理一个完整的ROS项目。这种分离的方式使得项目的组织和维护更加清晰，并允许不同部分的独立管理和配置。
+</p>
