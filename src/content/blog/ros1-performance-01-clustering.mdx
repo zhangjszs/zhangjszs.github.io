@@ -22,6 +22,8 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 
 > 研究问题：本文以保持同一簇定义为约束，先建立可比微基准，再讨论快速候选对系统端点的影响。
 
+**配套实验：** [在 Kerwin Lab OS 中查看原始点、滤波结果和同帧聚类](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=cloud)。使用合成教学数据，不复现本文的实测延迟或实车行为。
+
 ## I. 研究设计与公开基线
 
 最先需要解决的是计时口径。感知链路中的滤波、聚类、消息调度都可能耗时；如果只对比两次整链运行，我无法判断聚类本身有没有加速。因此先用相同的聚类输入、距离分段和半径做单阶段对照，再把候选放回 ROS 录包回放，检查系统收益。这两次比较回答的问题不同。

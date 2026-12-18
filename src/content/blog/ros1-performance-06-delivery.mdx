@@ -20,6 +20,8 @@ import PaperSeries from '../../components/papers/PaperSeries.astro';
 	keywords={['Crash recovery', 'Durability', 'Interprocess communication', 'ROS 1', 'Shared memory']}
 />
 
+**配套实验：** [在 Kerwin Lab OS 中观察接收确认丢失、重试和按帧 ID 去重](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=8&scenario=restart)。这个合成示例假设接收端保留已消费的 F001 记录；去重记录丢失时，不能由本例推断恰好一次交付。
+
 ## I. 引言
 
 本文以独立接收端为测量边界，对照通信传播与耐久策略的代价，不将新崩溃恢复语义下的结果写成原系统提速。
