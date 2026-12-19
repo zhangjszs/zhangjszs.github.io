@@ -103,6 +103,8 @@ _表 I. PID 示例链接的字段与解码值。_
 
 这部分和我的车队工程存在联系：它帮助解释为什么要对齐时间、为什么先看原始信号再看派生结果。它没有接入实车传感器，里面的点和轨迹就不承担验证实车算法的任务。读者可以 [在线操作感知示例](https://zhangjszs.github.io/kerwin-lab-os/?open=perception)，但应去独立工程记录核对真实回放条件与测量口径。
 
+> **12 月 18 日更新：** 在本文固定基线之后，Lab OS 新增了 F001 的八阶段回放。可以对照[正常路线：接收端消费一次](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=8&scenario=stable)和[验证途中换成 V18：旧结果被拦截](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=6&scenario=replace)。两个链接都停在对应结果。它们分享的是阶段和场景，不像 PID 链接那样保存调参；这里使用合成数据，独立的测量口径见[ROS 1 性能优化系列](https://zhangjszs.github.io/blog/#ros1-performance-series)。
+
 ## VI. 跨站集成：链接和嵌入解决不同的问题
 
 PhysVis 有自己的渲染和实验生命周期，课程机房也有自己的导航与归档。Lab OS 给它们留入口，并不要求它们把状态交给桌面。以本文固定版本为准，PhysVis 在生产路径仍走独立链接。这样，某个外部站点的更新或加载问题，不会把作品说明和本地实验一起拖住 [2]。
