@@ -1,0 +1,27 @@
+---
+title: 'ROS 1 F001：一帧点云，两种发布结果'
+description: '在 Kerwin Lab OS 对照回放正常发布与 V18 拦截，沿八个阶段追踪点云处理、位姿匹配、路径校验和接收去重。使用合成数据，不代表实车验收。'
+category: personal
+repoUrl: 'https://github.com/zhangjszs/kerwin-lab-os'
+demoUrl: 'https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=1&scenario=stable'
+tags: ['ROS 1', 'LiDAR', '交互教学']
+techStack: ['TypeScript', 'React', 'Playwright']
+role: '设计 F001 教学场景、因果流程和浏览器验收'
+date: '2026'
+difficulty: '进阶'
+status: Completed
+---
+
+## 先看两个结果
+
+- [正常路线：接收端消费一次](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=8&scenario=stable)。从最后一段往前看，检查发布尝试、到达接收端和实际消费是不是同一个事件。
+- [验证中切换到 V18：旧结果被挡住](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=6&scenario=replace)。对照当前路线 V18 和验证记录 V17，查看为什么下游没有发布。
+- [确认丢失：同一帧再次到达时会怎样](https://zhangjszs.github.io/kerwin-lab-os/?open=perception&lesson=pipeline&step=8&scenario=restart)。在最后一步继续单步，对比分别发生的重试、去重和重新确认。
+
+## 从原始点走到发布
+
+回放把同一合成帧分成八步：扫描、过滤、聚类、位姿匹配、路径净空检查、提交、发布送达、恢复。可以暂停、单步和跳转，再改一个输入看结果是否随之改变。例如，改变 INS 到达时间后，先观察哪条位姿仍满足截止时间，再看后面的路径能否继续使用。
+
+## 这不是什么
+
+演示中的点云、时间轴和消息都是合成输入。它能解释一条因果链，不能证明实测时延、实际 ROS 通信的交付承诺或实车安全。工程对照的测量范围和证据局限见 [ROS 1 性能优化系列](https://zhangjszs.github.io/blog/#ros1-performance-series)。
