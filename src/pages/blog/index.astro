@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BlogEntries from '../../components/blog/BlogEntries.astro';
 import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import { withBase } from '../../utils/paths';
 
 const articles = (await getCollection('blog')).sort(
 	(a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id)
@@ -43,6 +44,10 @@ for (const article of articles) {
 						<li>确认位姿后 → 分别验证路径几何与控制提交资格</li>
 						<li>压低计算耗时后 → 分开核对接收延迟与恢复代价</li>
 					</ol>
+					<p>
+						想先动手观察这些因果关系？<a href={withBase('/projects/ros1-f001-replay/')}>F001 合成教学回放</a>{' '}
+						提供路径版本竞争和消息重试对照。
+					</p>
 					<BlogEntries entries={performanceSeries} ordered />
 				</section>
 			)

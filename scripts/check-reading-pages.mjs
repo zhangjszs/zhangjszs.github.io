@@ -189,3 +189,13 @@ for (const slug of notes) {
 	if (isPaper) assert.ok(page.includes('href="/blog/#ros1-performance-series"'), slug);
 }
 console.log('Blog index groups, archive disclosure and shared article metadata verified.');
+
+// The offline evidence and synthetic replay remain distinct, but discoverable in both indexes.
+const f001Path = '/projects/ros1-f001-replay/';
+const projectsIndex = read('projects/index.html');
+assert.ok(projectsIndex.indexOf('href="/projects/ros1-lts-final/"') < projectsIndex.indexOf('href="' + f001Path + '"'));
+assert.ok(
+	projectsIndex.indexOf('href="' + f001Path + '"') < projectsIndex.indexOf('href="/projects/weibo-sentiment-analysis/"')
+);
+assert.ok(blogIndex.includes('href="' + f001Path + '"'));
+assert.match(blogIndex, /F001 合成教学回放/);
