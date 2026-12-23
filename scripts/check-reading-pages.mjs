@@ -199,3 +199,14 @@ assert.ok(
 );
 assert.ok(blogIndex.includes('href="' + f001Path + '"'));
 assert.match(blogIndex, /F001 合成教学回放/);
+
+const f001Project = read('projects/ros1-f001-replay/index.html');
+for (const token of [
+	'route_version',
+	'proof_version',
+	'effective_consumptions',
+	'pending',
+	'skipped',
+	'synthetic_teaching',
+])
+	assert.match(f001Project, new RegExp('<code>' + token + '</code>'));
