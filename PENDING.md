@@ -22,9 +22,8 @@ mise x -- node scripts/convert-pointcloud.mjs 你的文件.pcd
 
 ### ② 简历信息与中英 PDF（issue #7）
 
-- PDF 放到 `public/assets/resume/resume-zh.pdf` 和 `resume-en.pdf`——页面已做构建期存在性检查（issue #4），PDF 就位后下载按钮自动出现，无需改代码
-- 建议直接从现有 LaTeX 源编译导出
-- 网页版正文在 `src/data/resume.ts`，搜 `TODO-RESUME` 补齐：中文姓名、专业、入学年份、GPA/核心课程、2-3 个项目条目
+- 已完成：中英双语简历共用 `src/data/resume.ts`，两份 A4 PDF 存于 `public/assets/resume/`，下载入口由构建期存在性检查控制。
+- 后续维护时更新双语数据，按 `public/assets/resume/README.txt` 重新生成 PDF；如果补充量化结果、教育日期等，先核实来源和公开范围。
 
 ### ③ 友链列表（issue #9）
 

@@ -1,33 +1,140 @@
 ---
 import ReadingLayout from '../layouts/ReadingLayout.astro';
-import { CONTACT } from '../data/site';
+import Bi from '../components/Bilingual.astro';
+import ProfileLanguage from '../components/ProfileLanguage.astro';
+import { RESUME as r } from '../data/resume';
 import { withBase } from '../utils/paths';
-
-const email = CONTACT.find(({ label }) => label === 'Email');
-const github = CONTACT.find(({ label }) => label === 'GitHub');
+import '../styles/profile.css';
+const areas = [
+	{
+		title: { zh: '感知与机器人', en: 'Perception & Robotics' },
+		body: {
+			zh: 'LiDAR 点云、传感器接口、ROS 1/2 模块化工程。',
+			en: 'LiDAR point clouds, sensor interfaces and modular ROS 1/2 engineering.',
+		},
+	},
+	{
+		title: { zh: '可复现实验', en: 'Reproducible Experiments' },
+		body: {
+			zh: '日志回放、边界测试、系统接口与实验条件记录。',
+			en: 'Replay, boundary testing, system contracts and documented experiment conditions.',
+		},
+	},
+	{
+		title: { zh: '科学计算与表达', en: 'Scientific Computing' },
+		body: {
+			zh: '从数值模型到交互式物理实验与可视化。',
+			en: 'From numerical models to interactive physics experiments and visualization.',
+		},
+	},
+];
+const entries = [...r.experience, ...r.projects];
 ---
 
-<ReadingLayout title="关于 | Kerwin Zhang" description="关于 Kerwin Zhang，以及如何联系他。">
-	<section class="app-prose" data-pagefind-body>
-		<h1>关于</h1>
-		<p>
-			我是 Kerwin Zhang，计算机科学与技术背景，参与过湖北汽车工业学院的 FSAC
-			无人赛车项目。我关心的是：怎样把传感器和软件模块接成一套能跑、能调试、也能复现结果的系统。
-		</p>
-		<p>
-			平时主要用 C++、Python 和 ROS 2。工程过程和可验证的结果放在<a href={withBase('/projects/')}>项目页</a
-			>，技术随笔放在<a href={withBase('/blog/')}>笔记</a>。
-		</p>
-		<p>
-			{
-				email?.href && (
-					<>
-						可以发邮件到 <a href={email.href}>{email.value}</a>。{' '}
-					</>
-				)
-			}
-			{github?.href && <a href={github.href}>GitHub ↗</a>}
-			{' · '}<a href={withBase('/resume/')}>简历</a>
-		</p>
-	</section>
+<ReadingLayout wide title="关于 | Kerwin Zhang" description="Kerwin Zhang 的研究方向、工程实践与联系。">
+	<div class="profile" data-profile data-lang="zh" lang="zh-CN" data-pagefind-body>
+		<div class="profile-top">
+			<span class="profile-label">
+				<Bi t={{ zh: '关于我', en: 'About me' }} />
+			</span>
+			<ProfileLanguage />
+		</div>
+		<header class="profile-hero">
+			<h1>
+				{r.name}
+				<span class="profile-name-local t-zh">{r.nameLocal}</span>
+			</h1>
+			<p class="profile-title">
+				<Bi t={r.title} />
+			</p>
+			<p class="profile-summary">
+				<Bi
+					t={{
+						zh: '我关注怎样将传感器、算法和软件模块接成真正能运行、能调试、能复现结果的系统。',
+						en: 'I care about connecting sensors, algorithms and software into systems that actually run, can be debugged and produce reproducible results.',
+					}}
+				/>
+			</p>
+			<div class="profile-actions">
+				<a class="profile-button primary" href={withBase('/resume/')}>
+					<Bi t={{ zh: '查看简历', en: 'View resume' }} />
+				</a>
+				<a class="profile-button" href={r.contact.github}>
+					GitHub
+				</a>
+				<a class="profile-button" href={`mailto:${r.contact.email}`}>
+					<Bi t={{ zh: '邮件联系', en: 'Email me' }} />
+				</a>
+			</div>
+		</header>
+		<section class="profile-section">
+			<h2>
+				<Bi t={{ zh: '我在做什么', en: 'What I Work On' }} />
+			</h2>
+			<div class="profile-areas">
+				{areas.map(({ title, body }) => (
+					<article class="profile-area">
+						<h3>
+							<Bi t={title} />
+						</h3>
+						<p>
+							<Bi t={body} />
+						</p>
+					</article>
+				))}
+			</div>
+		</section>
+		<section class="profile-section">
+			<h2>
+				<Bi t={{ zh: '精选工程实践', en: 'Selected Engineering Work' }} />
+			</h2>
+			{entries.map((entry) => (
+				<article class="profile-entry">
+					<div class="profile-entry-line">
+						<h3>
+							<a href={withBase(`/projects/${entry.projectId}/`)}>
+								<Bi
+									t={
+										entry.projectId === 'ros1-lts-final'
+											? { zh: 'FSAC / ROS 1 自动驾驶系统', en: 'FSAC / ROS 1 Autonomous Driving' }
+											: entry.title
+									}
+								/>
+							</a>
+						</h3>
+						<span class="profile-meta">
+							<Bi t={entry.period} />
+						</span>
+					</div>
+					<p class="profile-meta">
+						<Bi t={entry.org} />
+					</p>
+					<p>
+						<Bi t={entry.bullets[0]} />
+					</p>
+				</article>
+			))}
+			<div class="profile-actions">
+				<a href={withBase('/projects/')} class="profile-button">
+					<Bi t={{ zh: '全部项目', en: 'All projects' }} />
+				</a>
+				<a href={withBase('/blog/')} class="profile-button">
+					<Bi t={{ zh: '技术笔记', en: 'Technical notes' }} />
+				</a>
+			</div>
+		</section>
+		<section class="profile-section">
+			<h2>
+				<Bi t={{ zh: '我的工程原则', en: 'Engineering Principles' }} />
+			</h2>
+			<p class="profile-summary">
+				<Bi
+					t={{
+						zh: '把模型、实现与证据分开记录。合成数据、离线回放和实车验收是不同层次的验证，不能互相代替。',
+						en: 'Keep the model, implementation and evidence distinct. Synthetic data, offline replay and vehicle acceptance are different levels of validation and cannot substitute for one another.',
+					}}
+				/>
+			</p>
+		</section>
+	</div>
 </ReadingLayout>

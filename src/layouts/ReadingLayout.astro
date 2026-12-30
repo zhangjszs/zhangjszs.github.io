@@ -5,8 +5,8 @@ import LabOSLink from '../components/LabOSLink.astro';
 import { CONTACT, SITE_NAME } from '../data/site';
 import { withBase } from '../utils/paths';
 
-type Props = Omit<ComponentProps<typeof BaseLayout>, 'quiet'>;
-const props = Astro.props;
+type Props = Omit<ComponentProps<typeof BaseLayout>, 'quiet'> & { wide?: boolean };
+const { wide = false, ...props } = Astro.props;
 const pages = [
 	{ path: '/projects/', name: '项目' },
 	{ path: '/blog/', name: '笔记' },
@@ -18,27 +18,31 @@ const github = CONTACT.find(({ label }) => label === 'GitHub')?.href;
 ---
 
 <BaseLayout {...props} quiet>
-	<header slot="header" class="reading-header reading-width" data-pagefind-ignore>
-		<a class="site-name" href={withBase('/')} lang="en">{SITE_NAME}</a>
+	<header slot="header" class:list={['reading-header reading-width', { wide }]} data-pagefind-ignore>
+		<a class="site-name" href={withBase('/')} lang="en">
+			{SITE_NAME}
+		</a>
 		<nav aria-label="主导航">
-			{
-				pages.map(({ path, name }) => (
-					<a href={withBase(path)} aria-current={active(path)}>
-						{name}
-					</a>
-				))
-			}
+			{pages.map(({ path, name }) => (
+				<a href={withBase(path)} aria-current={active(path)}>
+					{name}
+				</a>
+			))}
 			<LabOSLink />
 		</nav>
 	</header>
 
-	<div class="reading-page reading-width"><slot /></div>
+	<div class:list={['reading-page reading-width', { wide }]}>
+		<slot />
+	</div>
 
-	<footer slot="footer" class="reading-footer reading-width" data-pagefind-ignore>
+	<footer slot="footer" class:list={['reading-footer reading-width', { wide }]} data-pagefind-ignore>
 		{github && <a href={github}>GitHub ↗</a>}
 		{email && <a href={email}>邮箱</a>}
 		<a href={withBase('/resume/')}>简历</a>
-		<button type="button" data-search-open>搜索</button>
+		<button type="button" data-search-open>
+			搜索
+		</button>
 		<a href={withBase('/rss.xml')}>RSS</a>
 	</footer>
 </BaseLayout>
@@ -47,6 +51,10 @@ const github = CONTACT.find(({ label }) => label === 'GitHub')?.href;
 	.reading-width {
 		width: min(100% - 2.5rem, 39rem);
 		margin-inline: auto;
+	}
+
+	.reading-width.wide {
+		width: min(100% - 2.5rem, 49rem);
 	}
 
 	.reading-header,

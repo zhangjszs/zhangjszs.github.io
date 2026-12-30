@@ -1,0 +1,35 @@
+<div class="profile-language" role="group" aria-label="Language / 语言">
+	<button type="button" data-profile-lang="zh" aria-pressed="true">
+		中文
+	</button>
+	<button type="button" data-profile-lang="en" aria-pressed="false">
+		EN
+	</button>
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-profile]')) {
+		const buttons = root.querySelectorAll<HTMLButtonElement>('[data-profile-lang]');
+		const apply = (lang: 'zh' | 'en') => {
+			root.dataset.lang = lang;
+			root.lang = lang === 'zh' ? 'zh-CN' : 'en';
+			buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.profileLang === lang)));
+		};
+		try {
+			apply(localStorage.getItem('resume-lang') === 'en' ? 'en' : 'zh');
+		} catch {
+			apply('zh');
+		}
+		buttons.forEach((button) =>
+			button.addEventListener('click', () => {
+				const lang = button.dataset.profileLang === 'en' ? 'en' : 'zh';
+				apply(lang);
+				try {
+					localStorage.setItem('resume-lang', lang);
+				} catch {
+					/* optional persistence */
+				}
+			})
+		);
+	}
+</script>

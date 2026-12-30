@@ -43,6 +43,12 @@ src/
 - **新作品**：在 `src/content/projects/` 新建 `.mdx`。frontmatter 里 `category: 'personal'` 为个人项目，`'labwork'` 为课程实验（默认）。`featured: true` 会出现在首页精选区。
 - **新文章**：在 `src/content/blog/` 新建 `.mdx`（`title` / `description` / `date` / `tags`）。新文章会自动加入 RSS feed。
 
+## 简历与个人简介
+
+`/resume/` 和 `/about/` 使用 Kami 启发的暖纸、墨蓝排版，简介、经历及项目证据复用 `src/data/resume.ts` 的中英双语数据。PDF 由同一数据生成并静态托管，不在访客浏览器中运行排版工具。
+
+在 Linux/WSL 安装 WeasyPrint 与 Noto Serif CJK SC（思源宋体系列、OFL），更新数据后执行 `node scripts/render-resume.mjs`；提交中英 PDF 前逐页确认 A4 页数、字体嵌入、文本及项目链接。参见 `public/assets/resume/README.txt`。
+
 ## RSS 订阅
 
 - 站点根路径提供 RSS 2.0 订阅：[`/rss.xml`](https://zhangjszs.github.io/rss.xml)

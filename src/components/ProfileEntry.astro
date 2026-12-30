@@ -1,0 +1,40 @@
+---
+import Bi from './Bilingual.astro';
+import type { ResumeEntry } from '../data/resume';
+import { withBase } from '../utils/paths';
+interface Props {
+	entry: ResumeEntry;
+}
+const { entry: e } = Astro.props;
+---
+
+<article class="profile-entry">
+	<div class="profile-entry-line">
+		<h3>
+			<Bi t={e.title} />
+		</h3>
+		<span class="profile-meta">
+			<Bi t={e.period} />
+		</span>
+	</div>
+	<p class="profile-meta">
+		<Bi t={e.org} />
+	</p>
+	{e.bullets.length > 0 && (
+		<ul>
+			{e.bullets.map((bullet) => (
+				<li>
+					<Bi t={bullet} />
+				</li>
+			))}
+		</ul>
+	)}
+	{e.projectId && (
+		<a class="profile-evidence" href={withBase(`/projects/${e.projectId}/`)}>
+			<Bi t={{ zh: '项目详情与证据', en: 'Project details and evidence' }} />
+			<span class="sr-only">
+				：<Bi t={e.title} />
+			</span>
+		</a>
+	)}
+</article>
