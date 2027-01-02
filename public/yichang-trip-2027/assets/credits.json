@@ -1,0 +1,83 @@
+{
+  "gorge": {
+    "file": "assets/gorge.jpg",
+    "title": "File:Xiling Gorge 2016 3.jpg",
+    "author": "Fredlyfish4",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Xiling_Gorge_2016_3.jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "dam": {
+    "file": "assets/dam.jpg",
+    "title": "File:Three Gorges Dam October 2016.jpg",
+    "author": "Fredlyfish4",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Three_Gorges_Dam_October_2016.jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "tribe": {
+    "file": "assets/tribe.jpg",
+    "title": "File:TRIBU TRES GARGANTAS-CHINA (35900963580).jpg",
+    "author": "Agencia de Noticias ANDES",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TRIBU_TRES_GARGANTAS-CHINA_(35900963580).jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "tribe2": {
+    "file": "assets/tribe2.jpg",
+    "title": "File:TRIBU TRES GARGANTAS-CHINA (36295489655).jpg",
+    "author": "Agencia de Noticias ANDES",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:TRIBU_TRES_GARGANTAS-CHINA_(36295489655).jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "lock": {
+    "file": "assets/lock.jpg",
+    "title": "File:Gezhouba-Dam-locks-4808.jpg",
+    "author": "User:Vmenkov",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gezhouba-Dam-locks-4808.jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "zigui": {
+    "file": "assets/zigui.jpg",
+    "title": "File:Zigui-riverside-road-4982.jpg",
+    "author": "User:Vmenkov",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Zigui-riverside-road-4982.jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "gorge2": {
+    "file": "assets/gorge2.jpg",
+    "title": "File:Xiling Gorge 2016 4.jpg",
+    "author": "Fredlyfish4",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Xiling_Gorge_2016_4.jpg",
+    "note": "历史实拍，非当日图像"
+  },
+  "city": {
+    "file": "assets/city.jpg",
+    "title": "File:Yiling Bridge-2.JPG",
+    "author": "Glabb",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Yiling_Bridge-2.JPG",
+    "note": "2011年夷陵长江大桥历史实拍，压缩副本，非当天或具体店铺"
+  },
+  "cave": {
+    "file": "assets/cave.jpg",
+    "title": "File:Sanyoudong2.jpg",
+    "author": "Gisling",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+    "source": "https://commons.wikimedia.org/wiki/File:Sanyoudong2.jpg",
+    "note": "2006年三游洞历史实拍，压缩副本，非当天"
+  }
+}

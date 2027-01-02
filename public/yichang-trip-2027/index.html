@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#142e2e">
+<meta name="description" content="江湖手帖 · 宜昌篇：两个人的三天两晚，CBD老城慢游、两坝一峡升船机、福久源夜市与5日机动三游洞。">
+<title>江湖手帖 · 宜昌 | 两个人的峡江</title>
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body data-pagefind-ignore="all">
+<header class="topbar"><a class="brand" href="#cover" aria-label="江湖手帖首页"><span class="seal">游</span><span><strong>江湖手帖</strong><small>RIVERS &amp; ALLEYS</small></span></a>
+<nav aria-label="旅行手帖导航"><a href="#atlas">路线沙盘</a><a href="#diary">逐日手帖</a><a href="#flavors">城市风味</a><a href="#prep">行前手账</a></nav>
+<div class="nav-right"><span class="city"><b>●</b> 宜昌</span><button id="bagButton" class="ghost" type="button" aria-label="打开行囊收藏">▣ 行囊 <span id="bagCount">0</span></button></div></header>
+<main>
+<section id="cover" class="cover">
+  <div class="cover-photo" aria-hidden="true"></div><div class="cover-inner">
+    <div class="cover-copy">
+      <p class="eyebrow"><i></i>30°41′ N · 111°18′ E &nbsp; / &nbsp; GORGE ISSUE · 02—04 JAN 2027</p>
+      <div class="title-line"><span class="english">Yichang</span><h1>宜昌</h1><span class="stamp">峡江<br>慢行</span></div>
+      <h2>有山，有江，还有我们。</h2>
+      <p class="cover-text">从武汉出发，在长江边住两晚。下午沿江散步，坐船穿过两座大坝，去福久源吃阿瑄炒饭。最后一天慢慢过早，晚上回武汉；若延住，留一天给三游洞。</p>
+      <div class="cover-actions"><a class="primary" href="#atlas">进入路线沙盘 <span>↗</span></a><button class="ghost ticket-open" type="button">▱ 撕张车票出发</button></div>
+      <div class="cover-stats"><div><strong>03</strong><small>DAYS</small><span>三天两晚 · 5日可选</span></div><div><strong id="stopCount">19</strong><small>STOPS</small><span>山水与工程</span></div><div><strong>¥2,400</strong><small>起 / 两人</small><span>含升船机参考预算</span></div></div>
+    </div>
+    <div class="postcards" aria-label="宜昌历史实拍照片">
+      <figure class="postcard card-a"><img src="./assets/city.jpg" alt="夷陵长江大桥历史影像" draggable="false"><figcaption><small>FIG. 01 · 宜昌江岸</small>城市的灯火，也有江的温柔。</figcaption></figure>
+      <figure class="postcard card-b"><img src="./assets/dam.jpg" alt="三峡大坝历史照片" draggable="false"><figcaption><small>FIG. 02 · 三峡大坝</small>把一条江读成一座工程。</figcaption></figure>
+      <figure class="postcard card-c"><img src="./assets/gorge.jpg" alt="西陵峡江面与峡谷" draggable="false"><figcaption><small>FIG. 03 · 西陵峡</small>船驶向山的深处。</figcaption></figure>
+      <div class="round-stamp">宜昌<br>2027</div>
+    </div>
+  </div>
+  <footer class="cover-foot"><span>WUHAN 出发 · 两个人的慢旅行</span><a href="#atlas">向下翻阅 ↓</a><span>历史影像 · Glabb / Fredlyfish4 等，许可见行前手账</span></footer>
+</section>
+<section class="atlas-section" id="atlas">
+  <div class="section-head"><p class="eyebrow light">02 / ROUTE STUDIO · 峡江路线沙盘</p><h2>沿江而上，<em>向山里去。</em></h2><p>三天主路线与5日机动方案一目了然。选择站点、巡游或切换实际高程模型。</p></div>
+  <div class="day-tabs" id="dayTabs" aria-label="选择游览日期"></div>
+  <div class="atlas-frame" id="atlasFrame">
+    <aside class="route-list paper" id="routeList"></aside>
+    <div class="map-holder" id="mapHolder" aria-label="宜昌地理路线图">
+      <div class="map-toolbar" role="group" aria-label="地图模式"><button id="flatMode" aria-pressed="true">◎ 平面路网</button><button id="terrainMode" aria-pressed="false">◇ 立体地形</button><button id="resetMap">全览</button></div>
+      <div class="map-tools" aria-label="地图缩放"><button id="zoomIn" aria-label="放大地图">＋</button><button id="zoomOut" aria-label="缩小地图">−</button><span title="正北">N ↑</span></div>
+      <svg id="routeMap" viewBox="0 0 1000 650" role="img" aria-label="以实际地理坐标为基础的宜昌峡江地图"><defs><clipPath id="mapClip"><rect width="1000" height="650"/></clipPath></defs><g id="mapViewport"></g></svg>
+      <div class="scale" id="mapScale">峡江区域图</div><div class="map-status" id="mapStatus">正在读取本地地理快照…</div>
+    </div>
+    <article class="stop-card paper" id="stopCard"></article>
+  </div>
+  <div class="legend"><span><i class="line-mark road"></i>车行顺序示意</span><span><i class="line-mark boat"></i>沿河中心线示意</span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a> · 地图为区域预览，不作航行或实时道路导航</span></div>
+</section>
+<section class="paper-section" id="diary"><div class="page-inner"><div class="kicker"><span>03 / FIELD NOTES · 逐日手帖</span><span>3 DAYS / 2 NIGHTS + OPTIONAL</span></div><div class="paper-heading"><h2>山河日记，<br>每一站都留点时间。</h2><p>不赶景点的数字，留给江边、热汤与彼此的时间。</p></div><p class="optional-note">主线：1月4日晚返武汉。5日仅在延住时启用，不计入3天2晚；如4日返汉则跳过。</p><div id="dayDiary" class="diary-grid"></div><div class="stay"><div><p class="eyebrow">STAY / 两晚同住</p><h3>住在CBD，<br>吃饭散步都方便。</h3><p>1月2日入住西陵CBD附近同一家酒店，4日退房寄存行李；如延住5日另行确认房态。3日早上打车到三峡游客中心。¥180–320/晚为预算，不是实时报价。</p></div><div id="hotels"></div></div></div></section>
+<section class="paper-section flavors" id="flavors"><div class="page-inner"><div class="kicker"><span>04 / TASTE INDEX · 城市风味志</span><span>社区小馆 · 两人份 · 不排长队</span></div><div class="paper-heading"><h2>一碗红油开局，<br>一碗炒饭收尾。</h2><p>老小区、居民楼下的味道更值得找。本地报道佐证店铺，第二晚专门留给福久源夜巷，摊位营业以当天为准。</p><span class="red-stamp">一路<br>有味</span></div><div class="food-grid" id="foodGrid"></div><p class="fine">风味图为编辑插画，非门店实拍。价格为预算参考，假日营业未逐店实时确认。</p></div></section>
+<section class="prep-section" id="prep"><div class="page-inner"><div class="kicker"><span>05 / BEFORE DEPARTURE · 行前手账</span><span>信息核对：2027.01.02</span></div><div class="paper-heading"><h2>把不确定的事，<br>在出发前确认。</h2><p>未预订任何船票、酒店或动车。点击勾选，仅保存在当前浏览器。</p></div><div class="prep-grid"><article class="paper checklist"><h3>行前确认 <span id="checkProgress">0/7</span></h3><div id="checkList"></div></article><article class="paper expense"><h3>两个人的账本</h3><p class="fine">含亲乘三峡升船机的预算方案</p><div id="expenses"></div><p>普通两坝一峡约¥248/人，不保证乘升船机；本次不以普通版替代必玩体验。臻享产品按实际船期、客服确认及合同为准。</p></article></div><details class="sources"><summary>资料来源、照片许可与地图说明</summary><div id="sources"></div><div id="photoCredits"></div></details><div class="closing"><span>江湖手帖 · VOL.03</span><h2>山水有相逢，<br>愿新年慢一点。</h2><a href="#cover">回到封面 ↑</a></div></div></section>
+</main>
+<dialog id="ticketDialog" class="ticket-dialog" aria-labelledby="ticketTitle"><button type="button" class="dialog-close" data-close="ticketDialog" aria-label="关闭车票">×</button><p class="eyebrow">NEW YEAR · 双人纪念车票</p><h2 id="ticketTitle">下一站，宜昌。</h2><div id="ticket" class="ticket" data-phase="idle"><div class="ticket-main"><small>RIVERS & ALLEYS / 纪念票 · 非乘车凭证</small><div class="ticket-cities"><strong>武汉<small>WUHAN</small></strong><span>→</span><strong>宜昌<small>YICHANG</small></strong></div><div class="ticket-info"><span>2027.01.02<br>出发</span><span>2027.01.04<br>返程 · 5日备用</span><span>02 位<br>两个人</span></div></div><button id="stub" class="ticket-stub" type="button" aria-label="拖动或点击撕下票根"><small>NO. 20270102</small><strong>出<br>发</strong><span>向右拆票 →</span></button></div><p id="tearHint" class="fine">轻轻向右拉动票根；也可点击或按 Enter。</p><button id="ticketSkip" type="button" class="primary">不撕票，直接开始 →</button></dialog>
+<dialog id="bagDialog" class="bag-dialog"><button class="dialog-close" data-close="bagDialog" type="button" aria-label="关闭行囊">×</button><p class="eyebrow">MY BAG / 收藏</p><h2>想留住的站点</h2><div id="bagItems"></div></dialog>
+<dialog id="photoDialog" class="photo-dialog"><button class="dialog-close" data-close="photoDialog" type="button" aria-label="关闭照片">×</button><img id="photoLarge" alt=""><div id="photoCaption"></div></dialog>
+<div id="toast" aria-live="polite" class="toast" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
